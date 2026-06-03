@@ -136,7 +136,7 @@ colors = label2rgb(dbscan.labels_, colors=color_names, bg_label=-1)
 ori_without_symmetry.symmetry = ori.symmetry
 
 # Create figure with a height/width ratio of 1/2
-fig = plt.figure(figsize=(12, 6))
+fig = plt.figure(figsize=(8, 4))
 
 # Add the fundamental zones with clusters to the existing figure
 ori_without_symmetry.scatter(figure=fig, position=(1, 2, 1), c=colors_naive)
@@ -153,5 +153,5 @@ def animate(angle):
 
 
 ani = manimation.FuncAnimation(
-    fig, animate, np.linspace(75, 360 + 74, 720), interval=25
+    fig, animate, frames=np.linspace(75, 360 + 74, 90), interval=25
 )

@@ -80,7 +80,7 @@ print(Miller(uvw=[1, 1, 4], phase=tetragonal).hkl)
 # lattice plane normal :math:`\mathbf{g} = (1 1 16)`.
 #
 # The length of reciprocal lattice vectors can also be accessed via
-# :prop:`~orix.vector.Miller.length`.
+# :attr:`~orix.vector.Miller.length`.
 # The length equals :math:`|\mathbf{g}| = \frac{1}{d_{\mathrm{hkl}}}` in reciprocal
 # lattice parameter units (nm^-1 in this case)
 
