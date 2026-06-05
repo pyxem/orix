@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -17,22 +17,24 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Input/output plugins.
+"""Input/output plugins."""
 
-.. currentmodule:: orix.io.plugins
-
-.. rubric:: Modules
-
-.. autosummary::
-    :toctree: ../generated/
-    :template: custom-module-template.rst
-
-    ang
-    bruker_h5ebsd
-    ctf
-    emsoft_h5ebsd
-    orix_hdf5
-"""
+# """Input/output plugins.
+#
+# .. currentmodule:: orix.io.plugins
+#
+# .. rubric:: Modules
+#
+# .. autosummary::
+#     :toctree: ../generated/
+#     :template: custom-module-template.rst
+#
+#     ang
+#     bruker_h5ebsd
+#     ctf
+#     emsoft_h5ebsd
+#     orix_hdf5
+# """
 
 from types import ModuleType
 

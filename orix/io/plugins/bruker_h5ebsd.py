@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -43,7 +43,7 @@ def file_reader(filename: str, **kwargs) -> CrystalMap:
     Parameters
     ----------
     filename
-        Path and file name.
+        File path.
     **kwargs
         Keyword arguments passed to :class:`h5py.File`.
 

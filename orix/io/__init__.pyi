@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -17,10 +17,12 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
+from . import plugins
 from ._io import load, save
 
 # Lazily imported in module init
 __all__ = [
+    "plugins",
     "load",
     "save",
 ]

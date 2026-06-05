@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -17,18 +17,20 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Read and write crystal maps from and to file.
+"""Read and write crystal maps from and to file."""
 
-.. currentmodule:: orix.io
-
-.. rubric:: Modules
-
-.. autosummary::
-    :toctree: ../generated/
-    :template: custom-module-template.rst
-
-    plugins
-"""
+# """Read and write crystal maps from and to file.
+#
+# .. currentmodule:: orix.io
+#
+# .. rubric:: Modules
+#
+# .. autosummary::
+#     :toctree: ../generated/
+#     :template: custom-module-template.rst
+#
+#     plugins
+# """
 
 import lazy_loader
 
