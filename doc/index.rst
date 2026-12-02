@@ -94,5 +94,3 @@ If analysis using orix forms a part of published work please cite the paper (`jo
 <https://doi.org/10.1107/S1600576720011103>`_, `arXiv
 <https://arxiv.org/abs/2001.02716>`_) and the package itself via the Zenodo DOI:
 https://doi.org/10.5281/zenodo.3459662.
-
-orix is released under the GPL v3 license.
