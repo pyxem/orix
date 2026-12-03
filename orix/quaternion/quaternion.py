@@ -535,6 +535,9 @@ class Quaternion(Object3d):
         components from the off-diagonal elements. The returned
         quaternion has a non-negative real part.
 
+        The method is mathematically equivalent to Eq. A.11 in
+        :cite:`rowenhorst2015consistent`.
+
         Examples
         --------
         >>> from orix.quaternion import Quaternion

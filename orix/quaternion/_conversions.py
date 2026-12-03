@@ -985,6 +985,9 @@ def om2qu_3d(om: np.ndarray) -> np.ndarray:
     the off-diagonal elements. The returned quaternion has a
     non-negative real part.
 
+    The method is mathematically equivalent to Eq. A.11 in
+    :cite:`rowenhorst2015consistent`.
+
     This function is optimized with Numba, so care must be taken with
     array shapes and data types.
     """

@@ -29,7 +29,7 @@ Changed
 - An orientation region can now be calculated from every combination of two point groups
   (previously not possible for 200/1024 combinations).
 - Improved stability of getting a quaternion from a rotation matrix by using Shepperd's
-  method.
+  method (mathematically equivalent to the old method, but slightly more correct).
 
 Removed
 -------
