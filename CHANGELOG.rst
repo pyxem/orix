@@ -22,6 +22,7 @@ Added
   predefined symmetries.
 - Some additional symmetries, equivalent to existing ones, are given for completeness:
   S2 (== Ci), D1 (== C2), C4i (== S4), and C3i (== S6).
+- Explicit support for Python 3.14 (has been supported for some time already).
 
 Changed
 -------
@@ -32,9 +33,22 @@ Changed
   method (mathematically equivalent to the old method, but slightly more correct).
 - Require diffpy.structure >= 3.5.1 due to older versions having a security
   vulnerability (https://www.diffpy.org/diffpy.structure/release.html#id1).
+- Due to diffpy.structure and Python requirements changes, the following requirements
+  are set for other dependencies:
+  - h5py >= 3.10.0
+  - lazy_loader >= 0.1.0
+  - matplotlib >= 3.7.5
+  - numba >= 0.59.1
+  - numpy >= 1.26.4
+  - packaging >= 22.0
+  - pooch >= 1.3.0
+  - scipy >= 1.11.4
+  - tqdm >= 4.59.0
 
 Removed
 -------
+- Removed support for Python 3.10 and 3.11.
+  This is required for diffpy.structure >= 3.5.1, which supports Python >= 3.12.
 
 Fixed
 -----
