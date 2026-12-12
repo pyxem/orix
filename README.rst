@@ -27,7 +27,7 @@ only* in both GPL and non-GPL projects.
 .. |build_status| image:: https://github.com/pyxem/orix/workflows/build/badge.svg
    :target: https://github.com/pyxem/orix/actions/workflows/build.yml
 
-.. |python| image:: https://img.shields.io/badge/python-3.10+-blue.svg
+.. |python| image:: https://img.shields.io/badge/python-3.12+-blue.svg
    :target: https://www.python.org/downloads/
 
 .. |coverage| image:: https://codecov.io/github/pyxem/orix/graph/badge.svg?token=TLRI1M0LBB

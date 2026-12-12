@@ -12,7 +12,7 @@ description = "orix is an open-source Python library for handling crystal orient
 license = {file = "LICENSE"}
 readme = {file = "README.rst", content-type = "text/x-rst"}
 dynamic = ["version"]
-requires-python = ">= 3.10"
+requires-python = ">= 3.12"
 classifiers=[
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
