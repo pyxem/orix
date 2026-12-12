@@ -4,7 +4,7 @@ Installation
 
 orix can be installed with `pip <https://pypi.org/project/orix/>`__,
 `conda <https://anaconda.org/conda-forge/orix>`__ or from source, and supports Python
->= 3.10.
+>= 3.12.
 All alternatives are available on Windows, macOS and Linux.
 
 

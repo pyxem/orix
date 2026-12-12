@@ -32,11 +32,11 @@ jobs:
     name: code style
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
       - name: Install Black with Jupyter extension
         run: |
@@ -52,49 +52,56 @@ jobs:
     timeout-minutes: 15
     env:
       MPLBACKEND: agg
+      # Let uv install into the Python set up by actions/setup-python
+      UV_SYSTEM_PYTHON: 1
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ['3.11', '3.12']
+        python-version: ['3.13', '3.14']
         include:
           - os: ubuntu-latest
-            python-version: '3.10'
-            # Matplotlib 3.6.1 is not compatible with NumPy v2
-            DEPENDENCIES: diffpy.structure==3.0.2 matplotlib==3.6.1 "numpy<2"
+            python-version: '3.12'
             LABEL: -oldest
           - os: ubuntu-latest
-            python-version: '3.12'
+            python-version: '3.14'
             LABEL: -minimum_requirement
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      # Lowest versions allowed by the lower bounds in pyproject.toml.
+      # Only allowing wheels ensures versions supporting this Python.
+      # Later installs keep these versions unless an upgrade is needed.
+      - name: Install oldest supported core dependencies and package
+        if: ${{ contains(matrix.LABEL, 'oldest') }}
+        shell: bash
+        run: |
+          uv pip install --resolution lowest-direct --only-binary :all: --no-binary orix -e .
 
       - name: Install core depedencies and package
         shell: bash
         run: |
-          pip install -U -e .'[tests,coverage]'
+          uv pip install -e .'[tests,coverage]'
 
       - name: Install optional dependencies
         if: ${{ !contains(matrix.LABEL, 'minimum_requirement') }}
         shell: bash
         run: |
-          pip install -e .'[all]'
+          uv pip install -e .'[all]'
 
-      - name: Install oldest supported version
-        if: ${{ contains(matrix.LABEL, 'oldest') }}
-        run: |
-          pip install ${{ matrix.DEPENDENCIES }}
-
-      - name: Display Python, pip and package versions
+      - name: Display Python, uv and package versions
         run: |
           python -V
-          pip -V
-          pip list
+          uv -V
+          uv pip list
 
       - name: Run docstring tests
         if: ${{ matrix.os == 'ubuntu-latest' }}
