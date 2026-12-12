@@ -30,7 +30,7 @@ classifiers=[
 ]
 dependencies = [
     "dask[array]",
-    "diffpy.structure       >= 3.0.2",
+    "diffpy.structure       >= 3.5.1",
     "h5py",
     "lazy_loader",
     "matplotlib             >= 3.6.1",
