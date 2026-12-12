@@ -21,7 +21,6 @@ from __future__ import annotations
 
 from itertools import product as iproduct
 import logging
-import sys
 from typing import Any, Literal, overload
 import warnings
 
@@ -41,6 +40,7 @@ from orix.quaternion.symmetry import (
     Symmetry,
     _get_unique_symmetry_elements,
 )
+from orix.utils._deprecation import VisibleDeprecationWarning
 from orix.vector.miller import Miller
 
 _logger = logging.getLogger(__name__)
@@ -478,7 +478,12 @@ class Misorientation(Rotation):
         # inside the FZ. Ignore symmetry combinations that need an
         # inversion, as these are not handled by the MacKenzie/Rodrigues
         # definitions of a FZ.
-        fz = OrientationRegion.from_symmetry(start=start, end=end)
+
+        # TODO: Remove warning filtering once 0.16.0 is released
+        with warnings.catch_warnings():
+            warnings.simplefilter(action="ignore", category=VisibleDeprecationWarning)
+            fz = OrientationRegion.from_symmetry(start=start, end=end)
+
         reduced = self.__class__.identity(self.shape)
         is_outside = np.ones(self.shape, dtype=bool)
         for sym_start, sym_end in symmetry_pairs:
@@ -568,13 +573,23 @@ class Misorientation(Rotation):
         if wireframe_kwargs is None:
             wireframe_kwargs = {}
         if isinstance(self.symmetry, tuple):
-            fundamental_zone = OrientationRegion.from_symmetry(
-                s1=self.symmetry[0], s2=self.symmetry[1]
-            )
+            # TODO: Remove warning filtering once 0.16.0 is released
+            with warnings.catch_warnings():
+                warnings.simplefilter(
+                    action="ignore", category=VisibleDeprecationWarning
+                )
+                fundamental_zone = OrientationRegion.from_symmetry(
+                    s1=self.symmetry[0], s2=self.symmetry[1]
+                )
             ax.plot_wireframe(fundamental_zone, **wireframe_kwargs)
         else:
             # Orientation via inheritance
-            fundamental_zone = OrientationRegion.from_symmetry(self.symmetry)
+            # TODO: Remove warning filtering once 0.16.0 is released
+            with warnings.catch_warnings():
+                warnings.simplefilter(
+                    action="ignore", category=VisibleDeprecationWarning
+                )
+                fundamental_zone = OrientationRegion.from_symmetry(self.symmetry)
             ax.plot_wireframe(fundamental_zone, **wireframe_kwargs)
 
         # Correct the aspect ratio of the axes according to the extent
