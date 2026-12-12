@@ -30,6 +30,8 @@ Changed
   (previously not possible for 200/1024 combinations).
 - Improved stability of getting a quaternion from a rotation matrix by using Shepperd's
   method (mathematically equivalent to the old method, but slightly more correct).
+- Require diffpy.structure >= 3.5.1 due to older versions having a security
+  vulnerability (https://www.diffpy.org/diffpy.structure/release.html#id1).
 
 Removed
 -------
