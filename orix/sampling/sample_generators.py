@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -17,6 +17,8 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
+import warnings
+
 import numpy as np
 
 from orix.quaternion.orientation_region import OrientationRegion
@@ -25,6 +27,7 @@ from orix.quaternion.symmetry import C1, Symmetry, get_point_group
 from orix.sampling.S2_sampling import sample_S2
 from orix.sampling.SO3_sampling import _three_uniform_samples_method, uniform_SO3_sample
 from orix.sampling._cubochoric_sampling import cubochoric_sampling
+from orix.utils._constants import VisibleDeprecationWarning
 
 
 def get_sample_fundamental(
@@ -83,7 +86,10 @@ def get_sample_fundamental(
     # TODO: provide some subspace selection options
     rot = uniform_SO3_sample(resolution, method=method, unique=False, **kwargs)
 
-    fundamental_region = OrientationRegion.from_symmetry(point_group)
+    # TODO: Remove warning filtering once 0.16.0 is released
+    with warnings.catch_warnings():
+        warnings.simplefilter(action="ignore", category=VisibleDeprecationWarning)
+        fundamental_region = OrientationRegion.from_symmetry(point_group)
     rot = rot[rot < fundamental_region]
 
     rot = rot.unique()
