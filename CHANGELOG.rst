@@ -28,6 +28,8 @@ Changed
 - Misorientations and orientations account for symmetry when calculating the mean.
 - An orientation region can now be calculated from every combination of two point groups
   (previously not possible for 200/1024 combinations).
+- Improved stability of getting a quaternion from a rotation matrix by using Shepperd's
+  method (mathematically equivalent to the old method, but slightly more correct).
 
 Removed
 -------
@@ -43,6 +45,9 @@ Fixed
   multi-dimensional orientations.
 - Quaternions plotted in a 3D projection (axis-Angle, Rodrigues, homochoric, etc.) will
   now correctly be transformed using the same algorithms as for rotations.
+- ``CrystalMap.get_map_data()`` and slicing a crystal map now work for maps whose
+  coordinates do not start at zero.
+  Previously, an empty array was returned or a ``ValueError`` was raised.
 
 Deprecated
 ----------

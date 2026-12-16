@@ -12,7 +12,11 @@ Functionality builds primarily on `NumPy <https://www.numpy.org>`_ and `Matplotl
 <https://matplotlib.org>`_.
 Initiation of the package was inspired by `MTEX <https://mtex-toolbox.github.io>`_.
 
-orix is released under the GPL v3 license.
+orix is licensed under the `GNU General Public License v3+
+<https://opensource.org/license/GPL-3.0>`__.
+Select components are individually licensed under the `BSD 3-Clause License
+<https://opensource.org/license/BSD-3-Clause>`__, allowing reuse *of those components
+only* in both GPL and non-GPL projects.
 
 .. |pypi_version| image:: https://img.shields.io/pypi/v/orix.svg?style=flat
    :target: https://pypi.python.org/pypi/orix
@@ -26,8 +30,8 @@ orix is released under the GPL v3 license.
 .. |python| image:: https://img.shields.io/badge/python-3.10+-blue.svg
    :target: https://www.python.org/downloads/
 
-.. |Coveralls| image:: https://coveralls.io/repos/github/pyxem/orix/badge.svg?branch=develop
-   :target: https://coveralls.io/github/pyxem/orix?branch=develop
+.. |coverage| image:: https://codecov.io/github/pyxem/orix/graph/badge.svg?token=TLRI1M0LBB
+   :target: https://codecov.io/github/pyxem/orix
 
 .. |pypi_downloads| image:: https://img.shields.io/pypi/dm/orix.svg?label=PyPI%20downloads
    :target: https://pypi.org/project/orix/
@@ -40,6 +44,9 @@ orix is released under the GPL v3 license.
 
 .. |GPLv3| image:: https://img.shields.io/github/license/pyxem/orix
    :target: https://opensource.org/license/GPL-3.0
+
+.. |BSD3| image:: https://img.shields.io/badge/license_(select_components)-BSD--3--Clause-blue
+   :target: https://opensource.org/license/BSD-3-Clause
 
 .. |GH-discuss| image:: https://img.shields.io/badge/GitHub-Discussions-green?logo=github
    :target: https://github.com/pyxem/orix/discussions
@@ -58,13 +65,13 @@ orix is released under the GPL v3 license.
 +----------------------+------------------------------------------------+
 | Build status         | |build_status| |docs| |python|                 |
 +----------------------+------------------------------------------------+
-| Metrics              | |Coveralls|                                    |
+| Metrics              | |coverage|                                     |
 +----------------------+------------------------------------------------+
 | Activity             | |pypi_downloads| |conda_downloads|             |
 +----------------------+------------------------------------------------+
 | Citation             | |doi|                                          |
 +----------------------+------------------------------------------------+
-| License              | |GPLv3|                                        |
+| License              | |GPLv3| |BSD3|                                 |
 +----------------------+------------------------------------------------+
 | Community            | |GH-discuss|                                   |
 +----------------------+------------------------------------------------+
