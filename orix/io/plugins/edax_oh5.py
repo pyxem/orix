@@ -406,9 +406,7 @@ def file_writer(
 
     # Rotations
     if index is not None:
-        eulers = xmap.get_map_data(
-            xmap.rotations[:, index].to_euler(), fill_value=0
-        )
+        eulers = xmap.get_map_data(xmap.rotations[:, index].to_euler(), fill_value=0)
     else:
         eulers = xmap.get_map_data("rotations", fill_value=0)
     eulers = eulers.reshape(map_size, 3)
@@ -468,29 +466,55 @@ def file_writer(
 
     with h5py.File(filename, "w") as f:
         # Write standard header information
-        f.create_dataset(datasetname + "/EBSD/Header/Camera Azimuthal Angle",
-                         data=np.array([np.float64(0.0)]))
-        f.create_dataset(datasetname + "/EBSD/Header/Camera Diameter",
-                         data=np.array([np.float64(0.0)]))
-        f.create_dataset(datasetname + "/EBSD/Header/Camera Elevation Angle",
-                         data=np.array([np.float64(0.0)]))
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Camera Azimuthal Angle",
+            data=np.array([np.float64(0.0)]),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Camera Diameter",
+            data=np.array([np.float64(0.0)]),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Camera Elevation Angle",
+            data=np.array([np.float64(0.0)]),
+        )
         _create_chararray_dataset(f, datasetname + "/EBSD/Header/Comments", " ")
-        f.create_dataset(datasetname + "/EBSD/Header/Coordinate System/ID",
-                         data=np.array([np.int32(2)]))
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Coordinate System/ID",
+            data=np.array([np.int32(2)]),
+        )
         _create_chararray_dataset(f, datasetname + "/EBSD/Header/Grid Type", gridtype)
-        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/AdjMode",
-                         data=np.array([np.int32(3)]))
-        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/x-star",
-                         data=np.array([np.float64(0.0)]))
-        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/y-star",
-                         data=np.array([np.float64(0.0)]))
-        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/z-star",
-                         data=np.array([np.float64(0.0)]))
-        for coeff in ["xAdjCoeff0", "xAdjCoeff1", "xAdjCoeff2", "yAdjCoeff0",
-                      "yAdjCoeff1", "yAdjCoeff2", "zAdjCoeff0", "zAdjCoeff1",
-                      "zAdjCoeff2"]:
-            f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/" + coeff,
-                             data=np.array([np.float64(0.0)]))
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Pattern Center Calibration/AdjMode",
+            data=np.array([np.int32(3)]),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Pattern Center Calibration/x-star",
+            data=np.array([np.float64(0.0)]),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Pattern Center Calibration/y-star",
+            data=np.array([np.float64(0.0)]),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Pattern Center Calibration/z-star",
+            data=np.array([np.float64(0.0)]),
+        )
+        for coeff in [
+            "xAdjCoeff0",
+            "xAdjCoeff1",
+            "xAdjCoeff2",
+            "yAdjCoeff0",
+            "yAdjCoeff1",
+            "yAdjCoeff2",
+            "zAdjCoeff0",
+            "zAdjCoeff1",
+            "zAdjCoeff2",
+        ]:
+            f.create_dataset(
+                datasetname + "/EBSD/Header/Pattern Center Calibration/" + coeff,
+                data=np.array([np.float64(0.0)]),
+            )
 
         # Write phases. If there are no indexed phases, create an empty Phase
         # group so the file remains readable.
@@ -523,9 +547,7 @@ def file_writer(
                     data=np.array([np.float32(value)]),
                 )
             phase_name = str(phase.name) if phase.name != "" else f"phase{header_id}"
-            _create_chararray_dataset(
-                f, phase_group + "/MaterialName", phase_name
-            )
+            _create_chararray_dataset(f, phase_group + "/MaterialName", phase_name)
             hkl_families = _default_hkl_families(lgsymid)
             f.create_dataset(
                 phase_group + "/NumberFamilies",
@@ -533,16 +555,25 @@ def file_writer(
             )
             f.create_dataset(phase_group + "/hkl Families", data=hkl_families)
 
-        f.create_dataset(datasetname + "/EBSD/Header/Sample Tilt",
-                         data=np.array([np.float64(0.0)]))
-        f.create_dataset(datasetname + "/EBSD/Header/Step X",
-                         data=np.atleast_1d(np.array([np.float32(dx)]).squeeze()))
-        f.create_dataset(datasetname + "/EBSD/Header/Step Y",
-                         data=np.atleast_1d(np.array([np.float32(dy)]).squeeze()))
-        f.create_dataset(datasetname + "/EBSD/Header/nColumns",
-                         data=np.atleast_1d(np.array([np.int32(ncols)]).squeeze()))
-        f.create_dataset(datasetname + "/EBSD/Header/nRows",
-                         data=np.atleast_1d(np.array([np.int32(nrows)]).squeeze()))
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Sample Tilt", data=np.array([np.float64(0.0)])
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Step X",
+            data=np.atleast_1d(np.array([np.float32(dx)]).squeeze()),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/Step Y",
+            data=np.atleast_1d(np.array([np.float32(dy)]).squeeze()),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/nColumns",
+            data=np.atleast_1d(np.array([np.int32(ncols)]).squeeze()),
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Header/nRows",
+            data=np.atleast_1d(np.array([np.int32(nrows)]).squeeze()),
+        )
 
         # Write data
         phi1 = eulers[:, 0].astype(np.float32)
@@ -552,22 +583,24 @@ def file_writer(
         f.create_dataset(datasetname + "/EBSD/Data/Phi1", data=phi1)
         f.create_dataset(datasetname + "/EBSD/Data/Phi", data=phi)
         f.create_dataset(datasetname + "/EBSD/Data/Phi2", data=phi2)
-        f.create_dataset(datasetname + "/EBSD/Data/IQ",
-                         data=iq.astype(np.float32))
-        f.create_dataset(datasetname + "/EBSD/Data/Pattern Quality",
-                         data=pq.astype(np.float32))
-        f.create_dataset(datasetname + "/EBSD/Data/Fit",
-                         data=fit.astype(np.float32))
-        f.create_dataset(datasetname + "/EBSD/Data/Phase",
-                         data=phase_ids.astype(np.int8))
-        f.create_dataset(datasetname + "/EBSD/Data/CI",
-                         data=ci.astype(np.float32))
-        f.create_dataset(datasetname + "/EBSD/Data/X Position",
-                         data=x.astype(np.float32))
-        f.create_dataset(datasetname + "/EBSD/Data/Y Position",
-                         data=y.astype(np.float32))
-        f.create_dataset(datasetname + "/EBSD/Data/Valid",
-                         data=np.zeros(map_size, dtype=np.int8))
+        f.create_dataset(datasetname + "/EBSD/Data/IQ", data=iq.astype(np.float32))
+        f.create_dataset(
+            datasetname + "/EBSD/Data/Pattern Quality", data=pq.astype(np.float32)
+        )
+        f.create_dataset(datasetname + "/EBSD/Data/Fit", data=fit.astype(np.float32))
+        f.create_dataset(
+            datasetname + "/EBSD/Data/Phase", data=phase_ids.astype(np.int8)
+        )
+        f.create_dataset(datasetname + "/EBSD/Data/CI", data=ci.astype(np.float32))
+        f.create_dataset(
+            datasetname + "/EBSD/Data/X Position", data=x.astype(np.float32)
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Data/Y Position", data=y.astype(np.float32)
+        )
+        f.create_dataset(
+            datasetname + "/EBSD/Data/Valid", data=np.zeros(map_size, dtype=np.int8)
+        )
         sem_sig = iq.copy()
         sem_sig -= sem_sig.min()
         if sem_sig.max() > 0:
@@ -576,8 +609,9 @@ def file_writer(
         else:
             sem_sig = np.zeros(map_size, dtype=np.int8)
         f.create_dataset(datasetname + "/EBSD/Data/SEM Signal", data=sem_sig)
-        f.create_dataset(datasetname + "/EBSD/Data/Grain ID",
-                         data=np.zeros(map_size, dtype=np.int32))
+        f.create_dataset(
+            datasetname + "/EBSD/Data/Grain ID", data=np.zeros(map_size, dtype=np.int32)
+        )
 
         version_txt = {
             "8.6": "OIM Analysis 8.6.103 x64 [29 Sep 2022]",
