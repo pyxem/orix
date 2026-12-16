@@ -17,22 +17,26 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Reader of a crystal map from EDAX's (OIM) .oh5 file format."""
+"""Reader and writer of a crystal map to and from EDAX's (OIM) .oh5 file
+format."""
 
 from diffpy.structure import Atom, Lattice, Structure
+import h5py
 import numpy as np
 
-from orix.crystal_map import CrystalMap, Phase, PhaseList
+from orix._utils._diffpy_structure_utils import get_cell_parms
+from orix.crystal_map import CrystalMap, Phase, PhaseList, create_coordinate_arrays
 from orix.io.plugins._h5ebsd import H5ebsdFile
 from orix.quaternion import Rotation
+from orix.quaternion.symmetry import _get_laue_group_name
 
-__all__ = ["file_reader"]
+__all__ = ["file_reader", "file_writer"]
 
 # Plugin description
 format_name = "edax_oh5"
 manufacturer = "EDAX"
 file_extensions = ["oh5"]
-writes = False
+writes = True
 writes_this = CrystalMap
 
 
@@ -284,10 +288,17 @@ def dict2phase(dictionary: dict) -> Phase:
     # atoms = [str2atom(atom) for atom in dictionary["AtomPositions"].values()]
     structure = Structure(lattice=lattice)  # , atoms=atoms)
     structure.title = dictionary["MaterialName"]
+    sg = dictionary.get("SpaceGroupNumber")
+    if sg is not None and 1 <= int(sg) <= 230:
+        return Phase(
+            name=dictionary["MaterialName"],
+            space_group=int(sg),
+            structure=structure,
+        )
     laue_group = str(dictionary["LGsymID"])
     return Phase(
         name=dictionary["MaterialName"],
-        point_group=_REVERSE_EDAX_POINT_GROUP_ALIASES.get(laue_group, laue_group)[0],
+        point_group=_REVERSE_EDAX_POINT_GROUP_ALIASES.get(laue_group, [laue_group])[0],
         structure=structure,
     )
 
@@ -325,3 +336,407 @@ _REVERSE_EDAX_POINT_GROUP_ALIASES = {
     "43": ["432"],
     "m3m": ["m-3m"],
 }
+
+
+def file_writer(
+    filename: str,
+    xmap: CrystalMap,
+    index: int | None = None,
+    image_quality_prop: str | None = None,
+    confidence_index_prop: str | None = None,
+    pattern_fit_prop: str | None = None,
+    gridtype: str = "SqrGrid",
+    datasetname: str = "Scan 1",
+    version: str = "9.1.0",
+) -> None:
+    """Write a crystal map to a file in EDAX OIM's oh5 file format.
+
+    For ``version="9.1.0"`` (default), phases in the file are assigned
+    contiguous 0-based IDs and not-indexed points have phase ID 0 and
+    confidence index ``-1``. For ``version="8.6"``, phases are assigned
+    contiguous 1-based IDs with phase ID 0 reserved for not-indexed
+    points.
+
+    Parameters
+    ----------
+    filename
+        Path and file name.
+    xmap
+        Crystal map to write to file.
+    index
+        If the crystal map has more than one rotation per point, this
+        index can be set to write that "layer" of data to the file.
+        If not given (default), the first rotation is written.
+    image_quality_prop
+        Which map property to use as the image quality. If not given
+        (default), ``"iq"`` or ``"imagequality"``, if present, is used,
+        otherwise just zeros. If the property has more than one value
+        per point and *index* is not given, only the first value is
+        used.
+    confidence_index_prop
+        Which map property to use as the confidence index. If not given
+        (default), ``"ci"``, ``"confidenceindex"``, ``"scores"``, or
+        ``"correlation"``, if present, is used, otherwise just zeros.
+        If the property has more than one value per point and *index*
+        is not given, only the first value is used.
+    pattern_fit_prop
+        Which map property to use as the pattern fit. If not given
+        (default), ``"fit"`` or ``"patternfit"``, if present, is used,
+        otherwise just zeros. If the property has more than one value
+        per point and *index* is not given, only the first value is
+        used.
+    gridtype
+        Grid type to write to the file. Default is ``"SqrGrid"``.
+    datasetname
+        Name of the scan group in the file. Default is ``"Scan 1"``.
+    version
+        EDAX OIM Analysis version to report in the file's ``Version``
+        dataset. Either ``"9.1.0"`` (default) or ``"8.6"``.
+
+    Notes
+    -----
+    The oh5 format only supports one rotation per point, a square
+    (rectangular) grid, and one header/scan group per file. Properties
+    other than image quality, confidence index and pattern fit are not
+    written. Phases without a point group cannot be written, as the
+    oh5 format has no equivalent for non-crystallographic phases.
+    """
+    nrows, ncols, dy, dx = _get_nrows_ncols_step_sizes(xmap)
+    map_size = nrows * ncols
+
+    # Rotations
+    if index is not None:
+        eulers = xmap.get_map_data(
+            xmap.rotations[:, index].to_euler(), fill_value=0
+        )
+    else:
+        eulers = xmap.get_map_data("rotations", fill_value=0)
+    eulers = eulers.reshape(map_size, 3)
+
+    # Whether points are indexed (not masked out and not not-indexed)
+    indexed_points = xmap.get_map_data(xmap.is_indexed, fill_value=False).reshape(
+        map_size
+    )
+    eulers[~indexed_points] = 0.0
+
+    # Coordinate arrays
+    d, _ = create_coordinate_arrays((nrows, ncols), (dy, dx))
+    x = d["x"]
+    y = d["y"]
+
+    # Properties
+    prop_arrays = _get_prop_arrays(
+        xmap=xmap,
+        prop_names=list(xmap.prop.keys()),
+        desired_prop_names=[
+            image_quality_prop,
+            confidence_index_prop,
+            pattern_fit_prop,
+            None,
+        ],
+        map_size=map_size,
+        index=index,
+    )
+    iq = prop_arrays[:, 0]
+    ci = prop_arrays[:, 1]
+    fit = prop_arrays[:, 2]
+    pq = prop_arrays[:, 3]
+    if not np.any(pq):
+        pq = iq.copy()
+    # Set values for not-indexed points
+    iq[~indexed_points] = 0
+    pq[~indexed_points] = 0
+    ci[~indexed_points] = -1
+    fit[~indexed_points] = 180.0
+
+    # Get the phases in the map
+    pl = xmap.phases.deepcopy()
+    if -1 in pl.ids:
+        del pl[-1]
+
+    # OIM 8.6 uses 1-based phase IDs (0 = not indexed); OIM 9.x uses 0-based
+    # phase IDs (not-indexed points are clipped to 0 with CI = -1).
+    phase_id_offset = 1 if version == "8.6" else 0
+    new_ids = {}
+    for i, (phase_id, _) in enumerate(pl):
+        new_ids[phase_id] = i + phase_id_offset
+
+    original_phase_ids = xmap.get_map_data("phase_id", fill_value=-1).reshape(map_size)
+    phase_ids = np.zeros(map_size, dtype=int)
+    for original_id, new_id in new_ids.items():
+        phase_ids[original_phase_ids == original_id] = new_id
+
+    with h5py.File(filename, "w") as f:
+        # Write standard header information
+        f.create_dataset(datasetname + "/EBSD/Header/Camera Azimuthal Angle",
+                         data=np.array([np.float64(0.0)]))
+        f.create_dataset(datasetname + "/EBSD/Header/Camera Diameter",
+                         data=np.array([np.float64(0.0)]))
+        f.create_dataset(datasetname + "/EBSD/Header/Camera Elevation Angle",
+                         data=np.array([np.float64(0.0)]))
+        _create_chararray_dataset(f, datasetname + "/EBSD/Header/Comments", " ")
+        f.create_dataset(datasetname + "/EBSD/Header/Coordinate System/ID",
+                         data=np.array([np.int32(2)]))
+        _create_chararray_dataset(f, datasetname + "/EBSD/Header/Grid Type", gridtype)
+        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/AdjMode",
+                         data=np.array([np.int32(3)]))
+        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/x-star",
+                         data=np.array([np.float64(0.0)]))
+        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/y-star",
+                         data=np.array([np.float64(0.0)]))
+        f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/z-star",
+                         data=np.array([np.float64(0.0)]))
+        for coeff in ["xAdjCoeff0", "xAdjCoeff1", "xAdjCoeff2", "yAdjCoeff0",
+                      "yAdjCoeff1", "yAdjCoeff2", "zAdjCoeff0", "zAdjCoeff1",
+                      "zAdjCoeff2"]:
+            f.create_dataset(datasetname + "/EBSD/Header/Pattern Center Calibration/" + coeff,
+                             data=np.array([np.float64(0.0)]))
+
+        # Write phases. If there are no indexed phases, create an empty Phase
+        # group so the file remains readable.
+        if pl.size == 0:
+            f[datasetname + "/EBSD/Header"].create_group("Phase")
+        for phase_id, phase in pl:
+            if phase.point_group is None:
+                raise ValueError(
+                    f"Cannot write phase '{phase.name}' to an oh5 file: "
+                    "the phase has no point group, which the oh5 format requires."
+                )
+            header_id = new_ids[phase_id]
+            phase_group = datasetname + "/EBSD/Header/Phase/" + str(header_id)
+            lgsymid, space_group_number = _get_edax_laue_and_space_group(phase)
+            f.create_dataset(
+                phase_group + "/LGsymID",
+                data=np.array([np.int32(lgsymid)]),
+            )
+            f.create_dataset(
+                phase_group + "/SpaceGroupNumber",
+                data=np.array([np.int32(space_group_number)]),
+            )
+            a, b, c, alpha, beta, gamma = get_cell_parms(phase.structure.lattice)
+            for name, value in zip(
+                ["a", "alpha", "b", "beta", "c", "gamma"],
+                [a, alpha, b, beta, c, gamma],
+            ):
+                f.create_dataset(
+                    phase_group + f"/Lattice Constant {name}",
+                    data=np.array([np.float32(value)]),
+                )
+            phase_name = str(phase.name) if phase.name != "" else f"phase{header_id}"
+            _create_chararray_dataset(
+                f, phase_group + "/MaterialName", phase_name
+            )
+            hkl_families = _default_hkl_families(lgsymid)
+            f.create_dataset(
+                phase_group + "/NumberFamilies",
+                data=np.array([np.int32(len(hkl_families))]),
+            )
+            f.create_dataset(phase_group + "/hkl Families", data=hkl_families)
+
+        f.create_dataset(datasetname + "/EBSD/Header/Sample Tilt",
+                         data=np.array([np.float64(0.0)]))
+        f.create_dataset(datasetname + "/EBSD/Header/Step X",
+                         data=np.atleast_1d(np.array([np.float32(dx)]).squeeze()))
+        f.create_dataset(datasetname + "/EBSD/Header/Step Y",
+                         data=np.atleast_1d(np.array([np.float32(dy)]).squeeze()))
+        f.create_dataset(datasetname + "/EBSD/Header/nColumns",
+                         data=np.atleast_1d(np.array([np.int32(ncols)]).squeeze()))
+        f.create_dataset(datasetname + "/EBSD/Header/nRows",
+                         data=np.atleast_1d(np.array([np.int32(nrows)]).squeeze()))
+
+        # Write data
+        phi1 = eulers[:, 0].astype(np.float32)
+        phi = eulers[:, 1].astype(np.float32)
+        phi2 = eulers[:, 2].astype(np.float32)
+
+        f.create_dataset(datasetname + "/EBSD/Data/Phi1", data=phi1)
+        f.create_dataset(datasetname + "/EBSD/Data/Phi", data=phi)
+        f.create_dataset(datasetname + "/EBSD/Data/Phi2", data=phi2)
+        f.create_dataset(datasetname + "/EBSD/Data/IQ",
+                         data=iq.astype(np.float32))
+        f.create_dataset(datasetname + "/EBSD/Data/Pattern Quality",
+                         data=pq.astype(np.float32))
+        f.create_dataset(datasetname + "/EBSD/Data/Fit",
+                         data=fit.astype(np.float32))
+        f.create_dataset(datasetname + "/EBSD/Data/Phase",
+                         data=phase_ids.astype(np.int8))
+        f.create_dataset(datasetname + "/EBSD/Data/CI",
+                         data=ci.astype(np.float32))
+        f.create_dataset(datasetname + "/EBSD/Data/X Position",
+                         data=x.astype(np.float32))
+        f.create_dataset(datasetname + "/EBSD/Data/Y Position",
+                         data=y.astype(np.float32))
+        f.create_dataset(datasetname + "/EBSD/Data/Valid",
+                         data=np.zeros(map_size, dtype=np.int8))
+        sem_sig = iq.copy()
+        sem_sig -= sem_sig.min()
+        if sem_sig.max() > 0:
+            sem_sig *= float(2**8 - 1) / sem_sig.max()
+            sem_sig = (np.round(sem_sig) - (2**7 - 1)).astype(np.int8)
+        else:
+            sem_sig = np.zeros(map_size, dtype=np.int8)
+        f.create_dataset(datasetname + "/EBSD/Data/SEM Signal", data=sem_sig)
+        f.create_dataset(datasetname + "/EBSD/Data/Grain ID",
+                         data=np.zeros(map_size, dtype=np.int32))
+
+        version_txt = {
+            "8.6": "OIM Analysis 8.6.103 x64 [29 Sep 2022]",
+            "9": "OIM Analysis 9.1.0",
+            "9.1": "OIM Analysis 9.1.0",
+            "9.1.0": "OIM Analysis 9.1.0",
+        }.get(version, version)
+        _create_chararray_dataset(f, "Version", version_txt)
+        _create_chararray_dataset(f, "Manufacturer", "EDAX")
+
+
+# Mapping from Laue group symbol to (EDAX integer LGsymID, default SpaceGroupNumber)
+_LAUE_GROUP_TO_EDAX_LGSYMID: dict[str, tuple[int, int]] = {
+    "-1": (1, 2),
+    "2/m": (2, 10),
+    "mmm": (22, 47),
+    "4/m": (4, 83),
+    "4/mmm": (42, 123),
+    "-3": (3, 147),
+    "-3m": (32, 162),
+    "6/m": (6, 175),
+    "6/mmm": (62, 191),
+    "m-3": (23, 200),
+    "m-3m": (43, 225),
+}
+
+
+def _get_edax_laue_and_space_group(phase: Phase) -> tuple[int, int]:
+    """Return EDAX integer ``LGsymID`` and ``SpaceGroupNumber`` for a phase."""
+    pg_name = phase.point_group.name
+    laue_name = "2/m" if pg_name == "m" else _get_laue_group_name(pg_name)
+    if laue_name not in _LAUE_GROUP_TO_EDAX_LGSYMID:
+        raise ValueError(
+            f"Cannot map point group '{pg_name}' of phase '{phase.name}' "
+            "to an EDAX LGsymID."
+        )
+    lgsymid, default_sg = _LAUE_GROUP_TO_EDAX_LGSYMID[laue_name]
+    sg_num = phase.space_group.number if phase.space_group is not None else default_sg
+    return lgsymid, sg_num
+
+
+def _default_hkl_families(lgsymid: int) -> np.ndarray:
+    """Return a populated ``hkl Families`` compound dataset for ``lgsymid``."""
+    if lgsymid in (43, 23):
+        poles = np.array([[1, 1, 1], [0, 0, 2], [0, 2, 2], [1, 1, 3]], dtype=np.int32)
+    elif lgsymid in (62, 6, 32, 3):
+        poles = np.array([[1, 0, 0], [1, 0, 1], [0, 0, 2], [1, 1, 0]], dtype=np.int32)
+    else:
+        poles = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 0]], dtype=np.int32)
+
+    famtype = np.ones(
+        len(poles),
+        dtype=[
+            ("H", "i4"),
+            ("K", "i4"),
+            ("L", "i4"),
+            ("Diffraction Intensity", "f4"),
+            ("Use in Indexing", "i1"),
+            ("Show bands", "i1"),
+            ("Hough Rank", "f4"),
+            ("Beta Rank", "f4"),
+        ],
+    )
+    famtype["Hough Rank"][:] = -1.0
+    famtype["Beta Rank"][:] = -1.0
+    famtype["H"] = poles[:, 0]
+    famtype["K"] = poles[:, 1]
+    famtype["L"] = poles[:, 2]
+    return famtype
+
+
+def _create_chararray_dataset(f, name: str, value: str) -> None:
+    """Create a dataset with a NUL-padded chararray of the given string."""
+    dtype = f"S{len(value) + 1}"
+    f.create_dataset(name, data=np.array([value.encode("latin-1")], dtype=dtype))
+
+
+def _get_nrows_ncols_step_sizes(xmap: CrystalMap) -> tuple[int, int, float, float]:
+    """Get crystal map shape and step sizes.
+
+    Parameters
+    ----------
+    xmap
+        Crystal map.
+
+    Returns
+    -------
+    nrows
+    ncols
+    dy
+    dx
+    """
+    nrows = ncols = 1
+    dy, dx = xmap.dy, xmap.dx
+    if xmap.ndim == 1:
+        ncols = xmap.shape[0]
+        dy = 1
+    else:  # xmap.ndim == 2:
+        nrows, ncols = xmap.shape
+    return nrows, ncols, dy, dx
+
+
+def _get_prop_arrays(
+    xmap: CrystalMap,
+    prop_names: list[str],
+    desired_prop_names: list[str | None],
+    map_size: int,
+    index: int | None = None,
+) -> np.ndarray:
+    """Return a 2D array (n_points, n_properties) with desired property
+    values in, or just zeros.
+
+    This function tries to get as many properties as possible from the
+    orix crystal map properties.
+
+    Parameters
+    ----------
+    xmap
+        Crystal map.
+    prop_names
+        Names of the map properties.
+    desired_prop_names
+        Desired property names (e.g. ``"iq"``). If not given, default
+        expected names are used.
+    map_size
+        Number of map points.
+    index
+        Which rotation per point to use if the property has more than
+        one value per point. If not given, the first value is used.
+
+    Returns
+    -------
+    prop_arrays
+        Array with shape ``(map_size, len(desired_prop_names))``.
+    """
+    prop_names_lower = [k.lower().replace("_", "") for k in prop_names]
+    expected_prop_names = [
+        ["iq", "imagequality"],
+        ["ci", "confidenceindex", "scores", "correlation"],
+        ["fit", "patternfit"],
+        ["pq", "patternquality"],
+    ]
+    prop_arrays = np.zeros((map_size, len(desired_prop_names)), dtype=np.float32)
+    for i, (name, names) in enumerate(zip(desired_prop_names, expected_prop_names)):
+        if not name:
+            # Search for a suitable property
+            for k in names:
+                is_equal = k == np.array(prop_names_lower)
+                if is_equal.any():
+                    name = prop_names[np.argmax(is_equal)]
+                    break
+            else:  # If no suitable property was found
+                continue
+        prop = xmap.prop[name]
+        if prop.ndim == 1:
+            prop_arrays[:, i] = xmap.get_map_data(name, fill_value=0).reshape(map_size)
+        else:
+            idx = 0 if index is None else index
+            prop_arrays[:, i] = xmap.get_map_data(prop[:, idx], fill_value=0).reshape(
+                map_size
+            )
+    return prop_arrays
