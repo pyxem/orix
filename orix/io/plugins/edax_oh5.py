@@ -74,7 +74,7 @@ class EDAXH5ebsdFile(H5ebsdFile):
     map.
     """
 
-    dont_read_in_data = []
+    dont_read_in_data = ["Pattern"]
     dont_read_in_header = [
         "Camera Azimuthal Angle",
         "Camera Diameter",
@@ -117,7 +117,6 @@ class EDAXH5ebsdFile(H5ebsdFile):
             self.rotations = self.rotations[map_order]
             for key, value in self.properties.items():
                 self.properties[key] = value[map_order]
-        self.x = self.x[::-1]
 
     def read_data_into_dictionaries(self):
         """Read data from the HDF5 file into dictionaries."""
@@ -141,8 +140,10 @@ class EDAXH5ebsdFile(H5ebsdFile):
         potential_places = [sg, sg + "/EBSD"]
         location = None
         for pp in potential_places:
-            if "SEM" in self.file[pp].keys():
+            if "SEM-PRIAS Images" in self.file[pp].keys():
                 location = pp + "/SEM-PRIAS Images"
+            elif "SEM" in self.file[pp].keys():
+                location = pp + "/SEM"
         self.sem_group_location = location
 
     def set_coordinate_arrays(self):
@@ -176,12 +177,24 @@ class EDAXH5ebsdFile(H5ebsdFile):
         self.phase_id = self.data_dict["Phase"]
 
     def set_phase_list(self):
-        """Set phase list from dictionaries."""
-        phase_list = dict2phaselist(self.header_dict["Phase"])
-        phase_id = self.phase_id
-        if 0 in phase_id:
+        """Set phase list from dictionaries.
+
+        OIM 8.6 uses 1-based phase IDs in ``Header/Phase`` with ``0`` in
+        ``Data/Phase`` reserved for unindexed points. OIM 9.x uses
+        0-based phase IDs in ``Header/Phase`` where ``0`` is the first
+        indexed phase and unindexed points have ``CI == -1`` (or
+        ``Phase < 0``).
+        """
+        phase_list = dict2phaselist(self.header_dict.get("Phase", {}))
+        phase_id = self.phase_id.astype(int)
+        ci = self.properties["ci"]
+        if 0 not in phase_list.ids:
+            not_indexed = (phase_id <= 0) | np.isclose(ci, -1.0)
+        else:
+            not_indexed = (phase_id < 0) | np.isclose(ci, -1.0)
+        if np.any(not_indexed):
             phase_list.add_not_indexed()
-            phase_id[phase_id == 0] = -1
+            phase_id[not_indexed] = -1
         self.phase_id = phase_id
         self.phase_list = phase_list
 
@@ -194,6 +207,8 @@ class EDAXH5ebsdFile(H5ebsdFile):
             y=self.data_dict["Y Position"],
             x=self.data_dict["X Position"],
         )
+        if "Pattern Quality" in self.data_dict:
+            self.properties["pq"] = self.data_dict["Pattern Quality"]
 
     def set_rotations(self):
         """Set rotations from dictionaries. EDAX saves angles in radians."""
