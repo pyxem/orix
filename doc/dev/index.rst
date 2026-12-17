@@ -42,3 +42,4 @@ Feel free to `ask a question <https://github.com/pyxem/orix/discussions>`__,
     adding_to_data_module.rst
     licensing_considerations.rst
     continuous_integration.rst
+    ai_policy.rst
