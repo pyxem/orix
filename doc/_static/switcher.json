@@ -5,9 +5,15 @@
         "url": "https://orix.readthedocs.io/en/latest/"
     },
     {
-        "name": "0.15 (stable)",
-        "version": "0.15",
+        "name": "0.16 (stable)",
+        "version": "0.16",
         "url": "https://orix.readthedocs.io/en/stable/",
+        "preferred": true
+    },
+    {
+        "name": "0.15",
+        "version": "0.15",
+        "url": "https://orix.readthedocs.io/en/v0.15.0/",
         "preferred": true
     },
     {

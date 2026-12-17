@@ -110,8 +110,6 @@ doctest_optionflags = "NORMALIZE_WHITESPACE"
 filterwarnings = [
     "ignore:Session-scoped fixtures defined as instance",
     "ignore:The chararray class is deprecated and will be removed:DeprecationWarning",
-    # TODO: Remove once 0.16.0 is released
-    "ignore:Argument `s:numpy.exceptions.VisibleDeprecationWarning",
 ]
 markers = [
     "slow: mark test as slow",
