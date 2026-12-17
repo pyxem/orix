@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -53,6 +53,7 @@ plt.rcParams.update(
 # The reciprocal lattice has basis vectors given by
 #
 # .. math::
+#
 #   \mathbf{a^*} = \frac{\mathbf{b} \times \mathbf{c}}{\mathbf{a} \cdot (\mathbf{b} \times \mathbf{c})},\:\:
 #   \mathbf{b^*} = \frac{\mathbf{c} \times \mathbf{a}}{\mathbf{a} \cdot (\mathbf{b} \times \mathbf{c})},\:\:
 #   \mathbf{c^*} = \frac{\mathbf{a} \times \mathbf{b}}{\mathbf{a} \cdot (\mathbf{b} \times \mathbf{c})},
@@ -67,6 +68,7 @@ plt.rcParams.update(
 # Cartesian reference frame. In orix we have chosen
 #
 # .. math::
+#
 #   \mathbf{e_1} ||\: \frac{\mathbf{a}}{a},\:\:
 #   \mathbf{e_2} ||\: \mathbf{e_3} \times \mathbf{e_1},\:\:
 #   \mathbf{e_3} ||\: \frac{\mathbf{c^*}}{c^*}.
@@ -86,14 +88,13 @@ plt.rcParams.update(
 # :math:`\mathbf{A}` is defined as
 #
 # .. math::
-#   \begin{equation}
+#
 #   \mathbf{A} =
 #   \begin{pmatrix}
 #   a & 0 & 0\\
 #   b\cos\gamma & b\sin\gamma & 0\\
 #   c\cos\beta & -c\frac{(\cos\beta\cos\gamma - \cos\alpha)}{\sin\gamma} & \frac{\mathrm{V}}{ab\sin\gamma}
 #   \end{pmatrix},
-#   \end{equation}
 #
 # where :math:`V` is the volume of the unit cell.
 #
@@ -173,10 +174,9 @@ fig
 # \mathbf{c^*})` were found using :math:`\mathbf{A}` in the following conversions
 #
 # .. math::
-#   \begin{align}
+#
 #   (x, y, z) &= [uvw] \cdot \mathbf{A},\\
 #   (x, y, z) &= (hkl) \cdot (\mathbf{A}^{-1})^T.
-#   \end{align}
 #
 # Let's compute the internal conversions directly and check for equality
 A = phase_hex.structure.lattice.base
