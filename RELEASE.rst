@@ -26,6 +26,18 @@ Preparation
 - Run tutorial notebooks examples in the documentation locally and confirm that they
   produce expected results.
 
+ For a minor release, update the documentation version switcher list
+  ``doc/_static/switcher.json``.
+  The list has one entry per minor version (MAJOR.MINOR), pointing to the latest patch.
+  Change the "version" and "name" of the stable entry to the new minor version, e.g.
+  "0.42" and "0.42 (stable)".
+  Add an entry for the previous minor version pointing to its latest patch, e.g. with
+  "version" and "name" "0.41" and "url" "https://orix.readthedocs.io/en/v0.41.2/".
+  For a patch release of the stable version, no changes are needed, since the stable
+  entry points to "https://orix.readthedocs.io/en/stable/".
+  All versions of the documentation read this list from the ``latest`` documentation,
+  so the changes are visible once ``main`` is merged onto ``develop`` after the release.
+
 - Review the contributors ``__credits__`` in ``orix/__init__.py`` to ensure everyone is
   included and sorted correctly.
   Use the same ordering in the ``.zenodo.json`` file.
