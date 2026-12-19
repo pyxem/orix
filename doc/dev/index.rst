@@ -40,6 +40,6 @@ Feel free to `ask a question <https://github.com/pyxem/orix/discussions>`__,
     handling_deprecations.rst
     running_writing_tests.rst
     adding_to_data_module.rst
+    coding_with_ai_assistants.rst
     licensing_considerations.rst
     continuous_integration.rst
-    ai_policy.rst
