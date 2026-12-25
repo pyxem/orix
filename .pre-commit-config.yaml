@@ -57,5 +57,3 @@ ci:
   # Don't run automatically on PRs, instead add the comment
   # "pre-commit.ci autofix" on a pull request to manually trigger auto-fixing
   autofix_prs: false
-  # TODO: Remove skip once (nearly) all files are formatted with the license template
-  skip: [licenseheaders]
