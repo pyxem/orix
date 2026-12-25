@@ -38,8 +38,9 @@ Preparation
   All versions of the documentation read this list from the ``latest`` documentation,
   so the changes are visible once ``main`` is merged onto ``develop`` after the release.
 
-- Review the contributors ``__credits__`` in ``orix/__init__.py`` to ensure everyone is
-  included and sorted correctly.
+- Review the contributors ``__credits__`` in ``orix/__init__.py``.
+  Run ``python scripts/git_line_additions.py`` and compare that list to the credits list
+  to ensure everyone is included and sorted correctly.
   Use the same ordering in the ``.zenodo.json`` file.
   Take care to format the Zenodo metadata file correctly (e.g. no trailing commas).
 

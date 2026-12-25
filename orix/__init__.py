@@ -19,12 +19,7 @@
 
 __version__ = "0.16.dev0"
 
-# Sorted by line contributions (ideally excluding notebook files).
-# The ordering of this list can be checked by temporarily deleting 
-# doc/tutorials and running the following command:
-#    git ls-files | xargs -n1 git blame --line-porcelain \
-#    | sed -n 's/^author //p' | sort | uniq -c | sort -rn
-
+# Sorted by historical line additions, excluding notebook files
 __credits__ = [
     "Håkon Wiik Ånes",
     "Ben Martineau",
