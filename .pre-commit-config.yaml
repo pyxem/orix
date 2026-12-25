@@ -16,6 +16,8 @@
 ## You should have received a copy of the GNU General Public License
 ## along with orix. If not, see <http://www.gnu.org/licenses/>.
 ##
+
+default_install_hook_types: [pre-commit, commit-msg]
 repos:
   - repo: https://github.com/psf/black-pre-commit-mirror
     rev: 26.12.0
@@ -34,7 +36,7 @@ repos:
   - repo: https://github.com/johann-petrak/licenseheaders.git
     rev: 'v0.8.8'
     hooks:
-        # TODO: Uncomment once we start using the license template
+        # TODO: Uncomment once we start using the BSD license template
         # - id: licenseheaders
         #   files: ^orix/example/file\.py$
         #   name: licenseheaders (BSD-3-Clause)
@@ -52,6 +54,12 @@ repos:
             "--exclude", "*/pull_request_template.md",
             "-f",
           ]
+  - repo: https://github.com/hyperspy/.github
+    # Keep this revision in sync with .github/workflows/ai_policy_compliance.yml
+    rev: 267caabd9579a10d8614d8dcc3cb74f02132b73e
+    hooks:
+      - id: check-ai-co-author
+
 # https://pre-commit.ci/#configuration
 ci:
   # Don't run automatically on PRs, instead add the comment
