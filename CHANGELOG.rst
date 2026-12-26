@@ -64,6 +64,9 @@ Fixed
 - ``CrystalMap.get_map_data()`` and slicing a crystal map now work for maps whose
   coordinates do not start at zero.
   Previously, an empty array was returned or a ``ValueError`` was raised.
+- ``Orientation`` methods ``angle_with()``, ``angle_with_outer()``, ``dot()``, and
+  ``dot_outer()`` now return the smallest angle (highest dot product) also when the two
+  orientations have different symmetries, such as *6/mmm* and *m-3m*.
 
 Deprecated
 ----------
