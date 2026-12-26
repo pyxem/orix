@@ -14,7 +14,6 @@ for supported version identifiers.
 
 Preparation
 ===========
-
 - Locally, create a minor release branch from the ``develop`` branch when making a minor
   release, or create a patch release branch from the ``main`` branch when making a patch
   release.
@@ -26,15 +25,16 @@ Preparation
 - Run tutorial notebooks examples in the documentation locally and confirm that they
   produce expected results.
 
- For a minor release, update the documentation version switcher list
+- For a minor release, update the documentation version switcher list
   ``doc/_static/switcher.json``.
   The list has one entry per minor version (MAJOR.MINOR), pointing to the latest patch.
-  Change the "version" and "name" of the stable entry to the new minor version, e.g.
+  Change the version and name of the stable entry to the new minor version, e.g.
   "0.42" and "0.42 (stable)".
   Add an entry for the previous minor version pointing to its latest patch, e.g. with
-  "version" and "name" "0.41" and "url" "https://orix.readthedocs.io/en/v0.41.2/".
+  version and name set to "0.41" and the URL
+  ``"https://orix.readthedocs.io/en/v0.41.2/"``.
   For a patch release of the stable version, no changes are needed, since the stable
-  entry points to "https://orix.readthedocs.io/en/stable/".
+  entry points to ``"https://orix.readthedocs.io/en/stable/"``.
   All versions of the documentation read this list from the ``latest`` documentation,
   so the changes are visible once ``main`` is merged onto ``develop`` after the release.
 
@@ -62,7 +62,6 @@ Preparation
 
 Tag and release
 ===============
-
 - If ``__version__`` in ``orix/__init__.py`` on ``main`` has changed in a new commit, a
   tagged annotated release *draft* is automatically created.
   If the version is now "0.9.1", the release name is "orix 0.9.1" and the tag name is
@@ -96,7 +95,6 @@ If automatic creation of a tagged release draft fails, we can create it manually
 
 Post-release action
 ===================
-
 - Monitor the `documentation build <https://readthedocs.org/projects/orix/builds>`__ to
   ensure that the new stable documentation is successfully built from the release.
 
