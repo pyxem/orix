@@ -51,7 +51,7 @@ repos:
             "-cy",
             "-n", "orix",
             "--additional-extensions", "python=.pyi",
-            "--exclude", "*/pull_request_template.md",
+            "--exclude", "*/pull_request_template.md", "*AGENTS.md", "*AI-POLICY.md",
             "-f",
           ]
   - repo: https://github.com/hyperspy/.github
