@@ -1,0 +1,19 @@
+# Maps commit emails to one name per contributor, so that commands like
+# "git log", "git shortlog" and "git blame" don't split contributors.
+# Format: Proper Name <commit email>.
+# See "man gitmailmap" or https://git-scm.com/docs/gitmailmap.
+
+Håkon Wiik Ånes <hwaanes@gmail.com>
+Håkon Wiik Ånes <hwaanes@xnovotech.com>
+Ben Martineau <bm424@cam.ac.uk>
+Austin Gerlt <gerlt.1@osu.edu>
+Phillip Crout <pc494@cam.ac.uk>
+Phillip Crout <32455330+pc494@users.noreply.github.com>
+Phillip Crout <phillipcrout@outlook.com>
+Duncan Johnstone <duncanjohnstone@live.co.uk>
+Viljar Johan Femoen <viljar.femoen@hotmail.no>
+Viljar Johan Femoen <57151700+viljarjf@users.noreply.github.com>
+Zhou Xu <zhou.xu@monash.edu>
+Vincent Gao <gaobing1230@gmail.com>
+Aaron Kanzer <aaron@scigantic.com>
+Cristian Chiriac <80774326+cristianchiriac@users.noreply.github.com>
