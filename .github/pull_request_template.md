@@ -20,7 +20,7 @@
 >>> # Your new feature...
 ```
 
-Note that this example can be useful to update the user guide.
+*Note that this example can be useful to update the user guide.*
 
 ### AI-assisted contribution?
 See the [orix AI policy](https://github.com/pyxem/orix/blob/main/AI-POLICY.md).
@@ -31,7 +31,7 @@ See the [orix AI policy](https://github.com/pyxem/orix/blob/main/AI-POLICY.md).
 ### For reviewers
 <!-- Don't remove the checklist below. -->
 - [ ] The PR title is short, concise, and will make sense 1 year later.
-- [ ] New functions are imported in corresponding `__init__.py`.
+- [ ] New functions are imported in corresponding `__init__.pyi`.
 - [ ] New features, API changes, and deprecations are mentioned in the unreleased
       section in `CHANGELOG.rst`.
 - [ ] Files with a BSD 3-Clause license do not import from GPLv3+ software.
