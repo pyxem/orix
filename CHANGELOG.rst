@@ -6,6 +6,14 @@ All user facing changes to this project are documented in this file. The format 
 on `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`__, and this project tries
 its best to adhere to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`__.
 
+Unreleased
+==========
+
+Fixed
+-----
+- The y coordinates of a crystal map read from a Bruker h5ebsd file are now sorted into
+  the same map order as the rest of the data.
+
 
 2026-06-29 - version 0.15.0
 ===========================

@@ -104,6 +104,11 @@ class TestBrukerH5ebsdReader:
         assert np.allclose(y.ravel(), xmap.y)
         assert np.allclose(x.ravel(), xmap.x)
 
+        # Data is sorted into map order
+        assert np.allclose(xmap.prop["YBEAM"], map_rows.ravel())
+        assert np.allclose(xmap.prop["XBEAM"], map_cols.ravel())
+        assert np.allclose(xmap.phase_id, np.where(phase_id == 0, -1, phase_id))
+
     def test_different_sem_group_file_location(self, temp_bruker_h5ebsd_file):
         """Reader finds the 'SEM' group HDF5 file location in three
         cases, the final where it is not present at all.
