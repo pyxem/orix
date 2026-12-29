@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -17,9 +17,16 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
+import matplotlib
+
+# Use 'agg' backend to avoid displaying figure when running tests.
+# Put it here to avoid the backend being set elsewhere before test
+# collection.
+matplotlib.use("agg")
+
 from collections import OrderedDict
 from numbers import Number
-from typing import Callable
+from typing import Callable, Generator
 
 from diffpy.structure import Atom, Lattice, Structure
 from h5py import File
@@ -37,7 +44,6 @@ from orix.quaternion.rotation import Rotation
 
 
 def pytest_sessionstart(session):
-    plt.rcParams["backend"] = "agg"
     register_projections()
 
 
@@ -1082,7 +1088,7 @@ def temp_bruker_h5ebsd_file(tmpdir, request):
 
 
 @pytest.fixture
-def cif_file(tmpdir):
+def cif_file(tmpdir) -> Generator[str, None, None]:
     """Actual CIF file of beta double prime phase often seen in Al-Mg-Si
     alloys.
     """

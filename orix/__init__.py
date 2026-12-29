@@ -17,7 +17,7 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
-__version__ = "0.15.dev2"
+__version__ = "0.16.dev0"
 
 # Sorted by line contributions (ideally excluding lines in notebook
 # files)
@@ -25,16 +25,19 @@ __credits__ = [
     "Håkon Wiik Ånes",
     "Ben Martineau",
     "Paddy Harrison",
+    "Austin Gerlt",
     "Phillip Crout",
     "Duncan Johnstone",
-    "Austin Gerlt",
     "Niels Cautaerts",
     "Viljar Johan Femoen",
     "Anders Christian Mathisen",
     "Zhou Xu",
     "Carter Francis",
     "Simon Høgås",
+    "Vincent Gao",
+    "Aaron Kanzer",
     "Ondrej Lexa",
+    "Cristian Chiriac",
     "Alessandra da Silva",
     "Dorian Depriester",
     "Eric Prestat",

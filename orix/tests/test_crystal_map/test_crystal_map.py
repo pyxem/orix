@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -21,7 +21,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
-from orix._utils.constants import installed
 from orix.crystal_map import (
     CrystalMap,
     Phase,
@@ -32,6 +31,8 @@ from orix.crystal_map.crystal_map import _data_slices_from_coordinates
 from orix.plot import CrystalMapPlot
 from orix.quaternion import Orientation, Rotation
 from orix.quaternion.symmetry import C2, C3, C4, O
+import orix.utils as ous
+from orix.utils._constants import installed
 
 # Note that many parts of the crystal map class are tested while testing
 # IO and the phase classes
@@ -676,10 +677,10 @@ class TestCrystalMapOrientations:
     @pytest.mark.parametrize(
         "point_group, rotation, expected_orientation",
         [
-            (C2, [(0.6088, 0, 0, 0.7934)], [(-0.7934, 0, 0, 0.6088)]),
-            (C3, [(0.6088, 0, 0, 0.7934)], [(-0.9914, 0, 0, 0.1305)]),
-            (C4, [(0.6088, 0, 0, 0.7934)], [(-0.9914, 0, 0, -0.1305)]),
-            (O, [(0.6088, 0, 0, 0.7934)], [(-0.9914, 0, 0, -0.1305)]),
+            (C2, [(0.6088, 0, 0, 0.7934)], [(0.7934, 0, 0, -0.6088)]),
+            (C3, [(0.6088, 0, 0, 0.7934)], [(0.9914, 0, 0, -0.1305)]),
+            (C4, [(0.6088, 0, 0, 0.7934)], [(0.9914, 0, 0, 0.1305)]),
+            (O, [(0.6088, 0, 0, 0.7934)], [(0.9914, 0, 0, 0.1305)]),
         ],
     )
     def test_orientations_symmetry(self, point_group, rotation, expected_orientation):
@@ -1087,6 +1088,29 @@ class TestCrystalMapShape:
         xmap = CrystalMap(**crystal_map_input)
         assert xmap.shape == expected_shape
 
+    def test_shape_recomputes(self, crystal_map: CrystalMap, caplog):
+        ous.set_log_level("DEBUG")
+        log_msg = "(Re)computing shape"
+
+        # Recomputes
+        assert crystal_map.shape == (4, 3)
+        assert log_msg in caplog.text
+        caplog.clear()
+
+        # Does not recompute
+        assert crystal_map.shape == (4, 3)
+        assert log_msg not in caplog.text
+        caplog.clear()
+
+        # Recomputes
+        assert crystal_map[1:].shape == (3, 3)
+        assert log_msg in caplog.text
+        caplog.clear()
+
+        # Recomputes
+        assert crystal_map[:, 0].shape == (4, 1)
+        assert log_msg in caplog.text
+
     @pytest.mark.parametrize(
         "crystal_map_input, expected_shape",
         [
@@ -1115,6 +1139,22 @@ class TestCrystalMapShape:
     def test_coordinate_axes(self, crystal_map_input, expected_coordinate_axes):
         xmap = CrystalMap(**crystal_map_input)
         assert xmap._coordinate_axes == expected_coordinate_axes
+
+    def test_coordinates_not_starting_at_zero(self):
+        # E.g. a region of interest exported with stage coordinates
+        d, map_size = create_coordinate_arrays((3, 4), step_sizes=(0.5, 0.5))
+        d["x"] = d["x"] + 10
+        d["y"] = d["y"] + 3
+        xmap = CrystalMap(rotations=Rotation.identity(map_size), **d)
+        assert xmap.shape == (3, 4)
+        x = xmap.get_map_data("x")
+        assert x.shape == (3, 4)
+        assert np.allclose(x[0], [10, 10.5, 11, 11.5])
+
+        xmap2 = xmap[1:, 1:]
+        assert xmap2.shape == (2, 3)
+        assert np.allclose(xmap2.get_map_data("x")[0], [10.5, 11, 11.5])
+        assert np.allclose(xmap2.get_map_data("y")[:, 0], [3.5, 4])
 
     def test_data_slices_from_coordinates_no_steps(self):
         d, _ = create_coordinate_arrays((3, 4), step_sizes=(0.1, 0.2))

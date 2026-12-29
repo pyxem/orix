@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -24,7 +24,7 @@
 import numba as nb
 import numpy as np
 
-from orix._utils import constants
+from orix.utils import _constants
 
 
 @nb.njit("int64(float64[:])", cache=True, fastmath=True, nogil=True)
@@ -592,10 +592,10 @@ def qu2ax_single(qu: np.ndarray) -> np.ndarray:
     """
     omega = 2 * np.arccos(qu[0])
 
-    if omega < constants.eps9:
+    if omega < _constants.eps9:
         return np.array([0, 0, 1, 0], dtype=np.float64)
 
-    if np.abs(qu[0]) < constants.eps9:
+    if np.abs(qu[0]) < _constants.eps9:
         return np.array([qu[1], qu[2], qu[3], np.pi], dtype=np.float64)
 
     s = np.sqrt(np.sum(np.square(qu[1:])))
@@ -880,10 +880,67 @@ def eu2qu(eu: np.ndarray) -> np.ndarray:
     return qu
 
 
+# TODO: Update other methods to use a similar approach to the
+# orientation matrix -> quaternion conversion inplace writing into a
+# single preallocated array.
+#
+# This should allow us to remove _om2qu_single() and similar functions.
+
+
+@nb.njit("void(float64[:, :], float64[:])", cache=True, fastmath=True, nogil=True)
+def _om2qu_inplace(om: np.ndarray, qu: np.ndarray) -> None:
+    """Write the unit quaternion (a, b, c, d) of a single (3, 3)
+    rotation matrix to *qu* using Shepperd's method, see
+    :func:`om2qu_single`.
+
+    Notes
+    -----
+    Works on scalars and writes into a preallocated array to avoid
+    allocating temporary arrays for every matrix.
+    """
+    m00, m01, m02 = om[0, 0], om[0, 1], om[0, 2]
+    m10, m11, m12 = om[1, 0], om[1, 1], om[1, 2]
+    m20, m21, m22 = om[2, 0], om[2, 1], om[2, 2]
+    trace = m00 + m11 + m22
+
+    if trace >= m00 and trace >= m11 and trace >= m22:
+        a = 0.5 * np.sqrt(1 + trace)
+        f = 0.25 / a
+        b = f * (m21 - m12)
+        c = f * (m02 - m20)
+        d = f * (m10 - m01)
+    elif m00 >= m11 and m00 >= m22:
+        b = 0.5 * np.sqrt(1 + m00 - m11 - m22)
+        f = 0.25 / b
+        a = f * (m21 - m12)
+        c = f * (m01 + m10)
+        d = f * (m02 + m20)
+    elif m11 >= m22:
+        c = 0.5 * np.sqrt(1 - m00 + m11 - m22)
+        f = 0.25 / c
+        a = f * (m02 - m20)
+        b = f * (m01 + m10)
+        d = f * (m12 + m21)
+    else:
+        d = 0.5 * np.sqrt(1 - m00 - m11 + m22)
+        f = 0.25 / d
+        a = f * (m10 - m01)
+        b = f * (m02 + m20)
+        c = f * (m12 + m21)
+
+    # Normalize, and ensure a non-negative real part
+    scale = 1 / np.sqrt(a * a + b * b + c * c + d * d)
+    if a < 0:
+        scale = -scale
+    qu[0] = a * scale
+    qu[1] = b * scale
+    qu[2] = c * scale
+    qu[3] = d * scale
+
+
 @nb.njit("float64[:](float64[:, :])", cache=True, fastmath=True, nogil=True)
 def om2qu_single(om: np.ndarray) -> np.ndarray:
-    """Convert a single (3, 3) rotation matrix to a unit quaternion
-    :cite:`rowenhorst2015consistent`.
+    """Convert a single (3, 3) rotation matrix to a unit quaternion.
 
     Parameters
     ----------
@@ -897,54 +954,18 @@ def om2qu_single(om: np.ndarray) -> np.ndarray:
 
     Notes
     -----
-    Uses Eq. A.11 in :cite:`rowenhorst2015consistent`.
-
     This function is optimized with Numba, so care must be taken with
     array shapes and data types.
     """
-    a_almost = 1 + om[0, 0] + om[1, 1] + om[2, 2]
-    b_almost = 1 + om[0, 0] - om[1, 1] - om[2, 2]
-    c_almost = 1 - om[0, 0] + om[1, 1] - om[2, 2]
-    d_almost = 1 - om[0, 0] - om[1, 1] + om[2, 2]
-
     qu = np.zeros(4, dtype=np.float64)
-
-    if a_almost < constants.eps9:
-        qu[0] = 0
-    else:
-        qu[0] = 0.5 * np.sqrt(a_almost)
-
-    if b_almost < constants.eps9:
-        qu[1] = 0
-    elif om[2, 1] < om[1, 2]:
-        qu[1] = -0.5 * np.sqrt(b_almost)
-    else:
-        qu[1] = 0.5 * np.sqrt(b_almost)
-
-    if c_almost < constants.eps9:
-        qu[2] = 0
-    elif om[0, 2] < om[2, 0]:
-        qu[2] = -0.5 * np.sqrt(c_almost)
-    else:
-        qu[2] = 0.5 * np.sqrt(c_almost)
-
-    if d_almost < constants.eps9:
-        qu[3] = 0
-    elif om[1, 0] < om[0, 1]:
-        qu[3] = -0.5 * np.sqrt(d_almost)
-    else:
-        qu[3] = 0.5 * np.sqrt(d_almost)
-
-    norm = np.sqrt(np.sum(np.square(qu)))
-    qu = qu / norm
-
+    _om2qu_inplace(om, qu)
     return qu
 
 
 @nb.njit("float64[:, :](float64[:, :, :])", cache=True, fastmath=True, nogil=True)
 def om2qu_3d(om: np.ndarray) -> np.ndarray:
-    """Convert multiple rotation matrices to unit quaternions
-    :cite:`rowenhorst2015consistent`.
+    """Convert multiple rotation matrices to unit quaternions using
+    Shepperd's method :cite:`sarabandi2018accurate`.
 
     Parameters
     ----------
@@ -958,13 +979,22 @@ def om2qu_3d(om: np.ndarray) -> np.ndarray:
 
     Notes
     -----
+    Uses Shepperd's method :cite:`sarabandi2018accurate`, which avoids
+    numerical instability by computing the largest quaternion component
+    from the diagonal of the matrix and the remaining components from
+    the off-diagonal elements. The returned quaternion has a
+    non-negative real part.
+
+    The method is mathematically equivalent to Eq. A.11 in
+    :cite:`rowenhorst2015consistent`.
+
     This function is optimized with Numba, so care must be taken with
     array shapes and data types.
     """
     n = om.shape[0]
     qu = np.zeros((n, 4), dtype=np.float64)
     for i in nb.prange(n):
-        qu[i] = om2qu_single(om[i])
+        _om2qu_inplace(om[i], qu[i])
     return qu
 
 
@@ -1011,12 +1041,12 @@ def qu2eu_single(qu: np.ndarray) -> np.ndarray:
     q_bc = (qu[1] * qu[1]) + (qu[2] * qu[2])
     chi = np.sqrt(q_ad * q_bc)
 
-    if chi < constants.eps9:
-        if q_bc < constants.eps9:
+    if chi < _constants.eps9:
+        if q_bc < _constants.eps9:
             a = -2 * qu[0] * qu[3]
             b = qu[0] * qu[0] - qu[3] * qu[3]
         else:
-            a = -2 * qu[1] * qu[2]
+            a = 2 * qu[1] * qu[2]
             b = qu[1] * qu[1] - qu[2] * qu[2]
             eu[1] = np.pi
         eu[0] = np.arctan2(a, b)
@@ -1031,7 +1061,7 @@ def qu2eu_single(qu: np.ndarray) -> np.ndarray:
     eu[1] = np.arctan2(2 * chi, q_ad - q_bc)
     eu[2] = np.arctan2(eu_2a, eu_2b)
 
-    eu[np.abs(eu) < constants.eps9] = 0
+    eu[np.abs(eu) < _constants.eps9] = 0
 
     return np.mod(eu, np.pi * 2)
 
@@ -1187,7 +1217,7 @@ def qu2ho_single(qu: np.ndarray) -> np.ndarray:
     """
     omega = 2 * np.arccos(qu[0])
 
-    if omega < constants.eps9:
+    if omega < _constants.eps9:
         return np.zeros(3, dtype=np.float64)
 
     s = np.sqrt(np.sum(np.square(qu[1:])))

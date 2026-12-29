@@ -38,19 +38,20 @@ These "reduced" rotations can be useful in template matching of spot patterns fr
 transmission electron microscope.
 """
 
+# %%
 import matplotlib.pyplot as plt
 import numpy as np
 
 from orix import sampling
 from orix.plot import register_projections
-from orix.quaternion import symmetry
+from orix.quaternion.symmetry import D4h
 from orix.vector import Vector3d
 
 register_projections()  # Register our custom Matplotlib projections
 
 # Sample rotations with an average misorientation
 res = 2
-pg = symmetry.D4h  # 4/mmm
+pg = D4h  # 4/mmm
 
 R = sampling.get_sample_reduced_fundamental(res, point_group=pg)
 print(np.allclose(R.to_euler()[1:, 0], 0))

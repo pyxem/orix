@@ -6,24 +6,107 @@ All user facing changes to this project are documented in this file. The format 
 on `Keep a Changelog <https://keepachangelog.com/en/1.0.0/>`__, and this project tries
 its best to adhere to `Semantic Versioning <https://semver.org/spec/v2.0.0.html>`__.
 
-
 Unreleased
 ==========
 
 Added
 -----
+- Vector tensor products via new ``Vector3d`` methods ``tensor()`` and
+  ``tensor_outer()``.
+- Mean quaternion calculation now allows weighting each quaternion.
+- Function ``get_asymmetric_groups()`` to return two point groups for creating the
+  fundamental zone for a set of two point groups.
+  This function replaces ``get_proper_groups()``.
+- Function to set the log level of orix logs, ``orix.utils.set_log_level()``.
+- ``Symmetry.schoenflies`` attribute returning the Schoenflies notation name for all
+  predefined symmetries.
+- Some additional symmetries, equivalent to existing ones, are given for completeness:
+  S2 (== Ci), D1 (== C2), C4i (== S4), and C3i (== S6).
+- Explicit support for Python 3.14 (has been supported for some time already).
 
 Changed
 -------
+- Misorientations and orientations account for symmetry when calculating the mean.
+- An orientation region can now be calculated from every combination of two point groups
+  (previously not possible for 200/1024 combinations).
+- Improved stability of getting a quaternion from a rotation matrix by using Shepperd's
+  method (mathematically equivalent to the old method, but slightly more correct).
+- Require diffpy.structure >= 3.5.1 due to older versions having a security
+  vulnerability (https://www.diffpy.org/diffpy.structure/release.html#id1).
+- Due to diffpy.structure and Python requirements changes, the following requirements
+  are set for other dependencies:
+  - h5py >= 3.10.0
+  - lazy_loader >= 0.1.0
+  - matplotlib >= 3.7.5
+  - numba >= 0.59.1
+  - numpy >= 1.26.4
+  - packaging >= 22.0
+  - pooch >= 1.3.0
+  - scipy >= 1.11.4
+  - tqdm >= 4.59.0
 
 Removed
 -------
-
-Deprecated
-----------
+- Removed support for Python 3.10 and 3.11.
+  This is required for diffpy.structure >= 3.5.1, which supports Python >= 3.12.
 
 Fixed
 -----
+- ``Rotation.to_euler()`` now returns correct Bunge Euler angles for 180 degree
+  rotations about an axis in the xy-plane not aligned with x or y.
+- Silenced warnings from diffpy.structure >= 3.4.
+- Overwriting ``Rotation.data`` with another rotation will now copy over the
+  proper/improper marker if present.
+- Orientation outer dot product now correctly handles axes order for
+  multi-dimensional orientations.
+- Quaternions plotted in a 3D projection (axis-Angle, Rodrigues, homochoric, etc.) will
+  now correctly be transformed using the same algorithms as for rotations.
+- ``CrystalMap.get_map_data()`` and slicing a crystal map now work for maps whose
+  coordinates do not start at zero.
+  Previously, an empty array was returned or a ``ValueError`` was raised.
+
+Deprecated
+----------
+- ``get_proper_groups()`` is deprecated and will be removed in 0.17.0.
+  Use the new ``get_asymmetric_groups()`` instead.
+
+
+2026-06-29 - version 0.15.0
+===========================
+
+Added
+-----
+- Non-lazy computation of dot products with
+  ``Misorientation.get_distance_matrix(lazy=True)``.
+  Currently opt-in, but will be the default in the next minor version.
+
+Changed
+-------
+- ``Miller.get_nearest()`` now raises a ``NotImplementedError`` rather than returning
+  ``NotImplemented``.
+- ``Mille.mean(use_symmetry=True)`` now raises a ``NotImplementedError`` rather than
+  returning ``NotImplemented``.
+- Improved (faster and using less memory) non-lazy computation of misorientation angles
+  from ``Orientation.with_angle_outer()``.
+
+Fixed
+-----
+- (Mis)orientation reduction to the fundamental zone via ``reduce()`` now correctly
+  applies the symmetries in the opposite order, from right to left,
+  ``s_end * g * s_start``, where ``g`` is a (mis)orientation.
+
+
+2026-06-06 - version 0.14.3
+===========================
+
+Fixed
+-----
+- ``DirectionColorKeyTSL.direction2color()`` now accepts ``Miller`` crystal vectors as
+  inputs (in addition to ``Vector3d``).
+- ``IPFColorKeyTSL`` now correctly only accepts a single ``Vector3d`` as the sample
+  direction.
+- ``CrystalMap.shape`` no longer recomputes unless the shape has changed since the last
+  check, avoiding unnecessary recomputes that slowed down some interaction.
 
 
 2026-02-24 - version 0.14.2

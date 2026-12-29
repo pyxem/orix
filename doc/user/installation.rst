@@ -4,7 +4,7 @@ Installation
 
 orix can be installed with `pip <https://pypi.org/project/orix/>`__,
 `conda <https://anaconda.org/conda-forge/orix>`__ or from source, and supports Python
->= 3.10.
+>= 3.12.
 All alternatives are available on Windows, macOS and Linux.
 
 
@@ -130,6 +130,7 @@ This is a list of required package dependencies:
 * :doc:`matplotlib <matplotlib:index>`: Visualization
 * :doc:`numba <numba:index>`: CPU acceleration
 * :doc:`numpy <numpy:index>`: Handling of N-dimensional arrays
+* :doc:`packaging <packaging:index>`: Version comparison
 * :doc:`pooch <pooch:api/index>`: Downloading and caching of datasets
 * :doc:`scipy <scipy:index>`: Optimization algorithms, filtering and more
 * `tqdm <https://tqdm.github.io/>`__: Progressbars
