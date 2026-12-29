@@ -36,14 +36,13 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.plot import register_projections
-from orix.plot.direction_color_keys import DirectionColorKeyTSL
-from orix.quaternion import Orientation, Rotation
-from orix.quaternion.symmetry import C1, Oh
-from orix.sampling import sample_S2
-from orix.vector import Vector3d
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.quaternion.symmetry as osy
+import orix.sampling as osa
+import orix.vector as ove
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 np.random.seed(2319)  # Reproducible random data
 
 # Number of steps along each path
@@ -56,11 +55,11 @@ n_steps = 30
 # This plot traces the path of an object rotated 90 degrees around the x-axis, then 90
 # degrees around the y-axis.
 
-oris1 = Orientation.from_axes_angles(
+oris1 = oqu.Orientation.from_axes_angles(
     [[1, 0, 0], [1, 0, 0], [0, 1, 0]], [0, 90, 90], degrees=True
 )
 oris1[2] = oris1[1] * oris1[2]
-path = Orientation.from_path_ends(oris1, steps=n_steps)
+path = oqu.Orientation.from_path_ends(oris1, steps=n_steps)
 
 # Create a list of RGBA color values for a gradient red line and blue line
 colors1 = np.vstack(
@@ -92,16 +91,16 @@ _ = plt.gca().set_title("Axis-angle space, two 90\N{DEGREE SIGN} rotations")
 
 # Random orientations with the cubic *m3m* crystal symmetry, located inside the
 # fundamental zone of the proper point group (*432*)
-oris2 = Orientation.random(10, symmetry=Oh).reduce()
+oris2 = oqu.Orientation.random(10, symmetry=osy.Oh).reduce()
 
 # Rotation around the z-axis
-ori_shift = Orientation.from_axes_angles([0, 0, 1], -30, degrees=True)
+ori_shift = oqu.Orientation.from_axes_angles([0, 0, 1], -30, degrees=True)
 
 # Plot path for the first orientation (to get a figure to add to)
 rot_end = ori_shift * oris2[0]
-points = Orientation.stack([oris2[0], rot_end])
-path = Orientation.from_path_ends(points, steps=n_steps)
-path.symmetry = Oh
+points = oqu.Orientation.stack([oris2[0], rot_end])
+path = oqu.Orientation.from_path_ends(points, steps=n_steps)
+path.symmetry = osy.Oh
 
 colors2 = mpl.colormaps["inferno"](np.linspace(0, 1, n_steps))
 fig2 = path.scatter("rodrigues", position=121, return_figure=True, c=colors2)
@@ -114,9 +113,9 @@ ipf_ax.set_title("Vector paths in IPF-Z", pad=15)
 
 for ori_start in oris2[1:]:
     rot_end = ori_shift * ori_start
-    points = Orientation.stack([ori_start, rot_end])
-    path = Orientation.from_path_ends(points, steps=n_steps)
-    path.symmetry = Oh
+    points = oqu.Orientation.stack([ori_start, rot_end])
+    path = oqu.Orientation.from_path_ends(points, steps=n_steps)
+    path.symmetry = osy.Oh
     rod_ax.scatter(path, c=colors2)
     ipf_ax.scatter(path, c=colors2)
 
@@ -131,15 +130,15 @@ vec_ax = fig3.add_subplot(111, projection="stereographic")
 vec_ax.set_title(r"Stereographic")
 vec_ax.set_labels("X", "Y")
 
-ipf_colormap = DirectionColorKeyTSL(C1)
+ipf_colormap = opl.DirectionColorKeyTSL(osy.C1)
 
 # Define a mesh of vectors with approximately 20 degree spacing, and within 80 degrees
 # of the z-axis
-vecs = sample_S2(20)
+vecs = osa.sample_S2(20)
 vecs = vecs[vecs.polar < np.deg2rad(80)]
 
 # Define a 15 degree rotation around (1, 1, 1)
-rot111 = Rotation.from_axes_angles([1, 1, 1], [0, 15], degrees=True)
+rot111 = oqu.Rotation.from_axes_angles([1, 1, 1], [0, 15], degrees=True)
 
 for vec in vecs:
     path_ends = rot111 * vec
@@ -151,6 +150,6 @@ for vec in vecs:
 
     # Color each path using a gradient based on the IPF coloring
     colors3 = ipf_colormap.direction2color(vec)
-    path = Vector3d.from_path_ends(path_ends, steps=100)
+    path = ove.Vector3d.from_path_ends(path_ends, steps=100)
     colors3_segment = colors3 * np.linspace(0.25, 1, path.size)[:, np.newaxis]
     vec_ax.scatter(path, c=colors3_segment)

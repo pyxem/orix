@@ -31,15 +31,16 @@ up a figure with two rows and two columns showing separate inverse pole figure Z
 maps of two phases, a pole density function (PDF), and a discrete pole figure (PF).
 """
 
+# %%
 import matplotlib.pyplot as plt
 
-from orix.data import sdss_ferrite_austenite
-from orix.plot import IPFColorKeyTSL, register_projections
-from orix.vector import Miller
+import orix.data as oda
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
-xmap = sdss_ferrite_austenite(allow_download=True)
+xmap = oda.sdss_ferrite_austenite(allow_download=True)
 print(xmap)
 
 pg_m3m = xmap.phases[1].point_group.laue
@@ -47,16 +48,16 @@ O_au = xmap["austenite"].orientations
 O_fe = xmap["ferrite"].orientations
 
 # Orientation colors
-ckey_m3m = IPFColorKeyTSL(pg_m3m)
+ckey_m3m = opl.IPFColorKeyTSL(pg_m3m)
 rgb_au = ckey_m3m.orientation2color(O_au)
 rgb_fe = ckey_m3m.orientation2color(O_fe)
 
 # Austenite <111> poles in the sample reference frame
-t_au = Miller(uvw=[1, 1, 1], phase=xmap.phases["austenite"]).symmetrise(unique=True)
+t_au = ove.Miller(uvw=[1, 1, 1], phase=xmap.phases["austenite"]).symmetrise(unique=True)
 t_au_all = O_au.inv().outer(t_au)
 
 # Ferrite <111> poles in the sample reference frame
-t_fe = Miller(uvw=[1, 1, 1], phase=xmap.phases["ferrite"]).symmetrise(unique=True)
+t_fe = ove.Miller(uvw=[1, 1, 1], phase=xmap.phases["ferrite"]).symmetrise(unique=True)
 t_fe_all = O_fe.inv().outer(t_fe)
 
 # Create figure

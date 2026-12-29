@@ -43,12 +43,13 @@ crystals with one of the high-symmetry zone axes :math:`\mathbf{t}` aligned alon
 beam path.
 """
 
-from orix.crystal_map import Phase
-from orix.quaternion import Rotation
-from orix.vector import Miller
+# %%
+import orix.crystal_map as ocm
+import orix.quaternion as oqu
+import orix.vector as ove
 
-phase = Phase(point_group="mmm")
-t = Miller.from_highest_indices(phase, uvw=[1, 1, 1])
+phase = ocm.Phase(point_group="mmm")
+t = ove.Miller.from_highest_indices(phase, uvw=[1, 1, 1])
 t = t.in_fundamental_sector()
 t = t.unit.unique(use_symmetry=True).round()
 print(t)
@@ -56,10 +57,10 @@ print(t)
 # %%
 # Get the rotations that rotate :math:`\mathbf{v_z}` to these crystal
 # directions
-vz = Miller(uvw=[0, 0, 1], phase=t.phase)
-R = Rotation.identity(t.size)
+vz = ove.Miller(uvw=[0, 0, 1], phase=t.phase)
+R = oqu.Rotation.identity(t.size)
 for i, t_i in enumerate(t):
-    R[i] = Rotation.from_align_vectors(t_i, vz)
+    R[i] = oqu.Rotation.from_align_vectors(t_i, vz)
 print(R)
 
 # %%

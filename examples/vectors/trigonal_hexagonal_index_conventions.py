@@ -50,27 +50,27 @@ The first three Miller indices always sum up to zero, i.e.
 # %%
 from diffpy.structure import Lattice, Structure
 
-from orix.crystal_map import Phase
-from orix.plot import register_projections
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 # Let's create a trigonal crystal.
 
-trigonal = Phase(
+trigonal = ocm.Phase(
     point_group="321",
     structure=Structure(lattice=Lattice(4.9, 4.9, 5.4, 90, 90, 120)),
 )
 print(trigonal)
 
 # %%
-t1 = Miller(UVTW=[2, 1, -3, 1], phase=trigonal)
+t1 = ove.Miller(UVTW=[2, 1, -3, 1], phase=trigonal)
 print(t1)
 
 # %%
-g1 = Miller(hkil=[1, 1, -2, 3], phase=trigonal)
+g1 = ove.Miller(hkil=[1, 1, -2, 3], phase=trigonal)
 print(g1)
 
 # %%

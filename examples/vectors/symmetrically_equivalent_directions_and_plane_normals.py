@@ -30,19 +30,19 @@ plane normals.
 # %%
 import numpy as np
 
-from orix.crystal_map import Phase
-from orix.plot import format_labels, register_projections
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 # All crystal systems are supported (triclinic, monoclinic, orthorhombic, trigonal,
 # tetragonal, hexagonal, and cubic), but we'll use the cubic crystal as an example
 # because of its high symmetry.
 
-cubic = Phase(point_group="m-3m")
-print(cubic, "\n", cubic.structure.lattice.abcABG())
+cubic = ocm.Phase(point_group="m-3m")
+print(cubic, "\n", cubic.structure.lattice.cell_parms())
 
 # %%
 # The directions :math:`\mathbf{t}` parallel to the crystal axes :math:`(\mathbf{a},
@@ -51,7 +51,7 @@ print(cubic, "\n", cubic.structure.lattice.abcABG())
 # "-1") are symmetrically equivalent, and can be obtained using
 # :meth:`~orix.vector.Miller.symmetrise`.
 
-t100 = Miller(uvw=[1, 0, 0], phase=cubic)
+t100 = ove.Miller(uvw=[1, 0, 0], phase=cubic)
 t100.symmetrise(unique=True)
 
 # %%
@@ -67,7 +67,7 @@ t100.symmetrise(unique=True)
 t100.multiplicity
 
 # %%
-t6 = Miller(uvw=[[1, 0, 0], [1, 1, 0], [1, 1, 1]], phase=cubic)
+t6 = ove.Miller(uvw=[[1, 0, 0], [1, 1, 0], [1, 1, 1]], phase=cubic)
 t6
 
 # %%
@@ -82,7 +82,7 @@ t6.multiplicity
 # family.
 
 t7, idx = t6.symmetrise(unique=True, return_index=True)
-labels = format_labels(t7.uvw, ("[", "]"))
+labels = opl.format_labels(t7.uvw, ("[", "]"))
 
 # Get an array with one color per family of vectors
 colors = np.array([f"C{i}" for i in range(t6.size)])[idx]
@@ -93,13 +93,13 @@ t7.scatter(c=colors, vector_labels=labels, text_kwargs={"offset": (0, 0.02)})
 # Similarly, symmetrically equivalent planes :math:`\mathbf{g} = (hkl)` can be
 # collectively expressed as planes of the form :math:`\{hkl\}`.
 
-g5 = Miller(hkl=[[1, 0, 0], [1, 1, 0], [1, 1, 1]], phase=cubic)
+g5 = ove.Miller(hkl=[[1, 0, 0], [1, 1, 0], [1, 1, 1]], phase=cubic)
 g5.multiplicity
 
 # %%
 g6, idx = g5.symmetrise(unique=True, return_index=True)
 
-labels = format_labels(g6.hkl, ("(", ")"))
+labels = opl.format_labels(g6.hkl, ("(", ")"))
 colors = np.array([f"C{i}" for i in range(g5.size)])[idx]
 
 g6.scatter(c=colors, vector_labels=labels, text_kwargs={"offset": (0, 0.02)})
@@ -111,8 +111,8 @@ g6.scatter(c=colors, vector_labels=labels, text_kwargs={"offset": (0, 0.02)})
 # Consider :math:`(100)` and :math:`(\bar{1}00)` and :math:`(111)` and
 # :math:`(\bar{1}11)` in the stereographic plot above.
 
-g7 = Miller(hkl=[[1, 0, 0], [1, 1, 1]], phase=cubic)
-g8 = Miller(hkl=[[-1, 0, 0], [-1, 1, 1]], phase=cubic)
+g7 = ove.Miller(hkl=[[1, 0, 0], [1, 1, 1]], phase=cubic)
+g8 = ove.Miller(hkl=[[-1, 0, 0], [-1, 1, 1]], phase=cubic)
 
 # %%
 g7.angle_with(g8, degrees=True)

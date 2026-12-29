@@ -43,19 +43,19 @@ The band width is assumed to be two times the Bragg angle :math:`\theta`.
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.crystal_map import Phase
-from orix.plot import format_labels, register_projections
-from orix.quaternion.symmetry import Oh
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.quaternion.symmetry as osy
+import orix.vector as ove
 
 plt.rcParams["font.size"] = 15
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
 # Symmetrically equivalent set of hkl
-g0 = Miller(
+g0 = ove.Miller(
     hkl=[[1, 1, 1], [2, 0, 0], [2, 2, 0], [3, 1, 1]],
-    phase=Phase(point_group=Oh),
+    phase=ocm.Phase(point_group=osy.Oh),
 )
 print(g0)
 g, idx = g0.symmetrise(unique=True, return_index=True)
@@ -82,7 +82,7 @@ t = t.round().unique()
 t.scatter(
     figure=fig,
     c="none",
-    vector_labels=format_labels(t.coordinates),
+    vector_labels=opl.format_labels(t.coordinates),
     text_kwargs={"va": "center", "bbox": {"fc": "w", "pad": 1, "alpha": 0.75}},
 )
 

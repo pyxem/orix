@@ -36,22 +36,22 @@ expressed in the sample reference frame.
 from diffpy.structure import Lattice, Structure
 import numpy as np
 
-from orix.crystal_map import Phase
-from orix.plot import register_projections
-from orix.quaternion import Orientation
-from orix.vector import Miller, Vector3d
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 # Create the cubic crystal phase.
 
-cubic = Phase(point_group="m-3m")
-print(cubic, "\n", cubic.structure.lattice.abcABG())
+cubic = ocm.Phase(point_group="m-3m")
+print(cubic, "\n", cubic.structure.lattice.cell_parms())
 
 # %%
 # Create the orientation.
-O1 = Orientation.from_axes_angles([0, 0, 1], -45, cubic.point_group, degrees=True)
+O1 = oqu.Orientation.from_axes_angles([0, 0, 1], -45, cubic.point_group, degrees=True)
 print(O1)
 
 # %%
@@ -59,8 +59,8 @@ print(O1)
 # find this direction in this particular crystal with respect to the sample coordinate
 # system, denoted :math:`\mathbf{v} = O^{-1} \cdot \mathbf{t}`.
 
-t1 = Miller(uvw=[1, 1, 1], phase=cubic)
-v1 = Vector3d(~O1 * t1)
+t1 = ove.Miller(uvw=[1, 1, 1], phase=cubic)
+v1 = ove.Vector3d(~O1 * t1)
 print(v1)
 
 # %%
@@ -87,16 +87,16 @@ fig = t1.scatter(c="r", return_figure=True, axes_labels=["X", "Y"])
 # %%
 # The same applied to a trigonal crystal direction.
 
-trigonal = Phase(
+trigonal = ocm.Phase(
     point_group="321",
     structure=Structure(lattice=Lattice(4.9, 4.9, 5.4, 90, 90, 120)),
 )
 print(trigonal)
 
-O2 = Orientation.from_euler([10, 20, 30], trigonal.point_group, degrees=True)
+O2 = oqu.Orientation.from_euler([10, 20, 30], trigonal.point_group, degrees=True)
 print(O2)
 
-g1 = Miller(hkil=[1, -1, 0, 0], phase=trigonal)
+g1 = ove.Miller(hkil=[1, -1, 0, 0], phase=trigonal)
 print(g1)
 
 v2 = ~O2 * g1.symmetrise(unique=True)

@@ -26,12 +26,13 @@ This example shows how to draw a customized Wulff net in stereographic plots usi
 :meth:`~orix.plot.StereographicPlot.wulff_net`
 """
 
+# %%
 import matplotlib.pyplot as plt
 
-from orix.plot import register_projections
-from orix.quaternion.symmetry import C6h
+import orix.plot as opl
+import orix.quaternion.symmetry as osy
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
 # %%
 # Plot two stereographic projections, one with the standard Wulff net, another with a
@@ -63,9 +64,9 @@ ax1.wulff_net()
 # The net also displays nicely for inverse pole figures (stereographic projections
 # restricted to a fundamental sector)
 fig = plt.figure(layout="tight")
-ax = fig.add_subplot(projection="ipf", symmetry=C6h)
+ax = fig.add_subplot(projection="ipf", symmetry=osy.C6h)
 
 ax.wulff_net()
-ax.set_title(f"{C6h.name} inverse pole figure", pad=30)
+ax.set_title(f"{osy.C6h.name} inverse pole figure", pad=30)
 
 plt.show()

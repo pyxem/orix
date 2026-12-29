@@ -26,16 +26,17 @@ This example shows different ways to color vectors and (mis)orientations in scat
 plots.
 """
 
+# %%
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.plot import register_projections
-from orix.quaternion import Orientation
-from orix.quaternion.symmetry import Oh
-from orix.vector import Vector3d
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.quaternion.symmetry as osy
+import orix.vector as ove
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 np.random.seed(2319)  # Create reproducible random data
 
 # %%
@@ -45,7 +46,7 @@ np.random.seed(2319)  # Create reproducible random data
 # - Pre-computed RGBA colormapping from a Matplotlib color map
 # - RGB values
 # - A single color
-v = Vector3d.random(50)
+v = ove.Vector3d.random(50)
 
 c_scalar = np.linspace(0, 1, v.size)
 c_rgba = mpl.colormaps["viridis"](c_scalar)
@@ -73,8 +74,8 @@ _ = ax3.set_title("A single color")
 
 # %%
 # This also works nicely when coloring (mis)orientations
-ori = Orientation.random(50)
-ori.symmetry = Oh
+ori = oqu.Orientation.random(50)
+ori.symmetry = osy.Oh
 
 n = 4
 fig = plt.figure(figsize=(n * 3, n), layout="tight")

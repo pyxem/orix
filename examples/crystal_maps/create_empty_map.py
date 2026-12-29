@@ -28,9 +28,10 @@ By empty, we mean that it is filled with identity rotations.
 This crystal map can be useful for testing.
 """
 
-from orix.crystal_map import CrystalMap
+# %%
+import orix.crystal_map as ocm
 
-xmap = CrystalMap.empty((5, 10))
+xmap = ocm.CrystalMap.empty((5, 10))
 
 print(xmap)
 print(xmap.rotations)

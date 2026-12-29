@@ -28,17 +28,19 @@ Matplotlib example
 <https://matplotlib.org/stable/gallery/subplots_axes_and_figures/zoom_inset_axes.html>`__.
 """
 
+# %%
 import matplotlib.pyplot as plt
 
-from orix import projections, sampling
-from orix.plot import register_projections
-from orix.vector import Vector3d
+import orix.plot as opl
+import orix.projections as opr
+import orix.sampling as osa
+import orix.vector as ove
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
 # Sample some orientations
-v = sampling.sample_S2(2)
-v_ref = Vector3d([1, 1, 1])
+v = osa.sample_S2(2)
+v_ref = ove.Vector3d([1, 1, 1])
 v2 = v[v_ref.angle_with(v, degrees=True) < 10]
 
 # Plot them in the stereographic projection with a grid resolution of 10
@@ -52,8 +54,8 @@ ax.scatter(v_ref, c="r")
 
 # Define some vectors describing the x/y extent of the zoomed inset
 # region and get their stereographic coordinates (X, Y)
-v_inset = Vector3d.from_polar(azimuth=[45, 45], polar=[36, 71], degrees=True)
-stereo = projections.StereographicProjection()
+v_inset = ove.Vector3d.from_polar(azimuth=[45, 45], polar=[36, 71], degrees=True)
+stereo = opr.StereographicProjection()
 x_inset, y_inset = stereo.vector2xy(v_inset)
 
 # The zoomed inset rectangle origin (x, y), width and height

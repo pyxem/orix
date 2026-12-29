@@ -25,6 +25,7 @@ import pytest
 
 import orix.plot as opl
 import orix.quaternion as oqu
+import orix.quaternion.symmetry as osy
 import orix.vector as ove
 
 vectors = [
@@ -182,9 +183,9 @@ class TestVector3d:
 
     def test_eq(self):
         v = ove.Vector3d.zvector()
-        s1 = oqu.symmetry.D3
-        s2 = oqu.symmetry.C6
-        s3 = oqu.symmetry.O
+        s1 = osy.D3
+        s2 = osy.C6
+        s3 = osy.O
         # check element-wise comparison
         assert np.all((v == s1.axis) == [True, True, False, False, False, False])
         assert np.all((v == s2.axis) == [True, True, False, True, False, True])
@@ -441,7 +442,7 @@ class TestVector3dInversePoleDensityFunction:
     def test_ipdf_plot(self):
         v = ove.Vector3d.random(1_000)
         fig = v.inverse_pole_density_function(
-            symmetry=oqu.symmetry.Th,
+            symmetry=osy.Th,
             return_figure=True,
             show_hemisphere_label=True,
         )
@@ -454,7 +455,7 @@ class TestVector3dInversePoleDensityFunction:
         with pytest.raises(ValueError, match="Hemisphere must be either "):
             v = ove.Vector3d.random(1_000)
             _ = v.inverse_pole_density_function(
-                symmetry=oqu.symmetry.Th,
+                symmetry=osy.Th,
                 return_figure=True,
                 hemisphere="test",
             )
@@ -727,7 +728,7 @@ class TestPlotting:
 
     def test_scatter_reproject(self):
         o = oqu.Orientation.from_axes_angles((-1, 8, 1), 65, degrees=True)
-        v = (oqu.symmetry.Oh * o) * ove.Vector3d.zvector()
+        v = (osy.Oh * o) * ove.Vector3d.zvector()
 
         # Normal scatter: half of the vectors are shown
         fig1 = v.scatter(return_figure=True)
@@ -837,7 +838,7 @@ class TestProjectingToFundamentalSector:
     def test_in_fundamental_sector_oh(self):
         # First two outside, last barely within
         v1 = ove.Vector3d(((1, 0, 0), (1, 1, 0), (1, 0.9, 1.1)))
-        point_group = oqu.symmetry.Oh
+        point_group = osy.Oh
         fs = point_group.fundamental_sector
         assert np.allclose((False, False, True), v1 < fs)
         v2 = v1.in_fundamental_sector(point_group)
@@ -848,18 +849,18 @@ class TestProjectingToFundamentalSector:
         v1 = ove.Vector3d(((0, -1.1, 0.1), (0.9, 1, -1), (1, 0.9, 1.1)))
 
         # Triclinic, which has a sector with no center. Nothing changes
-        point_group = oqu.symmetry.C1
+        point_group = osy.C1
         assert np.allclose(v1.data, v1.in_fundamental_sector(point_group).data)
 
         # Tetragonal -4
-        point_group = oqu.symmetry.S4
+        point_group = osy.S4
         fs = point_group.fundamental_sector
         assert np.allclose((False, False, True), v1 < fs)
         v2 = v1.in_fundamental_sector(point_group)
         assert np.all(v2 < fs)
 
         # Trigonal 321, 312, -3
-        point_group = oqu.symmetry.S6
+        point_group = osy.S6
         fs = point_group.fundamental_sector
         assert np.allclose((False, False, True), v1 < fs)
         v3 = v1.in_fundamental_sector(point_group)

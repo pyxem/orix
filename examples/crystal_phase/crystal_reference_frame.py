@@ -26,13 +26,14 @@ This exampe shows how the crystal and sample reference frames are aligned for a
 :class:`~orix.crystal_map.Phase`.
 """
 
+# %%
 from diffpy.structure import Lattice, Structure
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.crystal_map import Phase
-from orix.quaternion import Rotation
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.quaternion as oqu
+import orix.vector as ove
 
 plt.rcParams.update(
     {
@@ -44,9 +45,9 @@ plt.rcParams.update(
     }
 )
 
-########################################################################################
+# %%
 # Alignment and the structure matrix
-# ----------------------------------
+# ==================================
 #
 # The direct Bravais lattice is characterized by basis vectors :math:`(\mathbf{a}, \mathbf{b},
 # \mathbf{c})` with unit cell edge lengths :math:(`a, b, c)` and angles :math:`(\alpha,
@@ -108,12 +109,12 @@ plt.rcParams.update(
 lat = Lattice(1.4, 1.4, 1.7, 90, 90, 120)
 print(lat)
 
-########################################################################################
+# %%
 # diffpy.structure stores the structure matrix in the
 # :attr:`~diffpy.structure.lattice.Lattice.base` property
 print(lat.base)
 
-########################################################################################
+# %%
 # We see that diffpy.structure does not use the orix alignment mentioned above, since
 # :math:`\mathbf{e1} \nparallel \mathbf{a} / a`.
 # Instead, we see that :math:`\mathbf{e3} \parallel \mathbf{c} / c`, which is in line
@@ -123,10 +124,10 @@ print(lat.base)
 # :class:`~orix.crystal_map.Phase` is created, a class which brings together this
 # crystal lattice and a point group :class:`~orix.quaternion.Symmetry` *S*
 structure_hex = Structure(lattice=lat)
-phase_hex = Phase(point_group="6/mmm", structure=structure_hex)
+phase_hex = ocm.Phase(point_group="6/mmm", structure=structure_hex)
 print(phase_hex.structure.lattice.base)
 
-########################################################################################
+# %%
 # .. caution::
 #
 #   Using another alignment than the one described above has undefined behaviour in
@@ -141,8 +142,8 @@ print(phase_hex.structure.lattice.base)
 #
 # We can visualize the alignment of the direct and reciprocal lattice basis vectors with
 # the Cartesian reference frame using the stereographic projection
-t_hex = Miller(uvw=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], phase=phase_hex)
-g_hex = Miller(hkl=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], phase=phase_hex)
+t_hex = ove.Miller(uvw=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], phase=phase_hex)
+g_hex = ove.Miller(hkl=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], phase=phase_hex)
 
 fig = t_hex.scatter(
     c=["r", "g", "b"],
@@ -153,20 +154,20 @@ fig = t_hex.scatter(
 )
 g_hex.scatter(c=["r", "g", "b"], marker="x", s=300, figure=fig)
 
-########################################################################################
+# %%
 # Alignment of symmetry operations
-# --------------------------------
+# ================================
 #
 # To see which crystallographic axes the point group symmetry operations rotate about,
 # we can add symmetry operations to the figure and show it again
-R = Rotation.from_axes_angles([0, 1, 0], -65, degrees=True)
+R = oqu.Rotation.from_axes_angles([0, 1, 0], -65, degrees=True)
 phase_hex.point_group.plot(figure=fig, orientation=R)
 
 fig
 
-########################################################################################
+# %%
 # Converting crystal vectors
-# --------------------------
+# ==========================
 #
 # The reference frame of the stereographic projection above is the Cartesian reference
 # frame :math:`(\mathbf{e_1}, \mathbf{e_2}, \mathbf{e_3})`.

@@ -27,15 +27,16 @@ This example shows how to plot an inverse pole density function (IPDF)
 :math:`t` pointing in some direction in the sample reference frame :math:`(x, y, z)`.
 """
 
+# %%
 import matplotlib.pyplot as plt
 
-from orix import data
-from orix.plot import register_projections
-from orix.vector import Vector3d
+import orix.data as oda
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
-xmap = data.sdss_ferrite_austenite(allow_download=True)
+xmap = oda.sdss_ferrite_austenite(allow_download=True)
 print(xmap)
 
 # Extract orientations, O
@@ -44,7 +45,7 @@ O_fe = xmap["ferrite"].orientations
 O_au = xmap["austenite"].orientations
 
 # Some sample direction, v
-v = Vector3d([0, 0, 1])
+v = ove.Vector3d([0, 0, 1])
 v_title = "Z"
 
 # Rotate sample direction v into every crystal orientation O

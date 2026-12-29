@@ -28,16 +28,16 @@ This example shows how to use the :class:`~orix.vector.Miller` to work with zone
 # %%
 from diffpy.structure import Lattice, Structure
 
-from orix.crystal_map import Phase
-from orix.plot import register_projections
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 # Let's use a tetragonal crystal.
 
-tetragonal = Phase(
+tetragonal = ocm.Phase(
     point_group="4",
     structure=Structure(lattice=Lattice(0.5, 0.5, 1, 90, 90, 90)),
 )
@@ -50,7 +50,7 @@ print(tetragonal.structure.lattice)
 # crystal in direct space, is described by a vector expressed in reciprocal space,
 # :math:`(hkl)`.
 
-t1 = Miller(uvw=[[1, 1, 0], [1, 1, 1]], phase=tetragonal)
+t1 = ove.Miller(uvw=[[1, 1, 0], [1, 1, 1]], phase=tetragonal)
 g1 = t1[0].cross(t1[1])
 print(g1)
 
@@ -81,7 +81,7 @@ g1.draw_circle(figure=fig, color="b", linestyle="--")
 # and :math:`\mathbf{g}_2 = (111)` results in a direct lattice vector.
 
 
-g2 = Miller(hkl=t1.uvw, phase=tetragonal)
+g2 = ove.Miller(hkl=t1.uvw, phase=tetragonal)
 t2 = g2[0].cross(g2[1]).round()
 print(t2)
 

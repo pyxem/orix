@@ -28,11 +28,12 @@ For alignment of the crystal axes with a Cartesian coordinate system, see the ex
 :doc:`/examples/crystal_phase/crystal_reference_frame`.
 """
 
+# %%
 from diffpy.structure import Atom, Lattice, Structure
 
-from orix.crystal_map import Phase
+import orix.crystal_map as ocm
 
-########################################################################################
+# %%
 # From a Crystallographic Information File (CIF) file.
 #
 # E.g. one for titanium from an online repository like the Americam Mineralogist
@@ -41,23 +42,23 @@ from orix.crystal_map import Phase
 # phase_ti = Phase.from_cif("ti.cif")
 # print(phase_ti)
 
-########################################################################################
+# %%
 # From a space group (note that the point group is derived)
-phase_m3m = Phase(space_group=225)
+phase_m3m = ocm.Phase(space_group=225)
 print(phase_m3m)
 
-########################################################################################
+# %%
 # From a point group (note that the space group is unknown since there are multiple
 # options)
-phase_432 = Phase(point_group="432")
+phase_432 = ocm.Phase(point_group="432")
 print(phase_432)
 
-########################################################################################
+# %%
 # Non-crystalline phase
-phase_non = Phase()
+phase_non = ocm.Phase()
 print(phase_non)
 
-########################################################################################
+# %%
 # Hexagonal alpha-titanium with a lattice and atoms
 structure_ti = Structure(
     lattice=Lattice(4.5674, 4.5674, 2.8262, 90, 90, 120),
@@ -65,7 +66,7 @@ structure_ti = Structure(
 )
 print(structure_ti)
 
-########################################################################################
-phase_ti = Phase(space_group=191, structure=structure_ti)
+# %%
+phase_ti = ocm.Phase(space_group=191, structure=structure_ti)
 print(phase_ti)
 print(phase_ti.structure)

@@ -37,36 +37,37 @@ import numpy as np
 from skimage.color import label2rgb
 from sklearn.cluster import DBSCAN
 
-from orix.plot import register_projections
-from orix.quaternion import Orientation, Rotation
-from orix.quaternion.symmetry import C1, Oh
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.quaternion.symmetry as osy
 
-register_projections()  # Register custom Matplotlib projections
+opl.register_projections()  # Register custom Matplotlib projections
+np.random.seed(42)  # Create reproducible random data
 
 # %%
 # Generate artificial data
 # ========================
 #
 # Generate three random von Mises distributions of orientations as model clusters and
-# set the *Oh* (:math:`m\bar{3}m``) point group symmetry.
+# set the *Oh* (:math:`m\bar{3}m`) point group symmetry.
 
 n_orientations = 50
 alpha = 70  # Lower value gives "looser" distribution
 
 # Cluster 1
-cluster1 = Rotation.random_vonmises(n_orientations, alpha=alpha)
+cluster1 = oqu.Rotation.random_vonmises(n_orientations, alpha=alpha)
 
 # Cluster 2
-centre2 = Rotation.from_axes_angles((1, 0, 0), -45, degrees=True)
-cluster2 = Rotation.random_vonmises(n_orientations, alpha=alpha, reference=centre2)
+centre2 = oqu.Rotation.from_axes_angles((1, 0, 0), -45, degrees=True)
+cluster2 = oqu.Rotation.random_vonmises(n_orientations, alpha=alpha, reference=centre2)
 
 # Cluster 3
-centre3 = Rotation.from_axes_angles((1, 1, 0), -60, degrees=True)
-cluster3 = Rotation.random_vonmises(n_orientations, alpha=alpha, reference=centre3)
+centre3 = oqu.Rotation.from_axes_angles((1, 1, 0), -60, degrees=True)
+cluster3 = oqu.Rotation.random_vonmises(n_orientations, alpha=alpha, reference=centre3)
 
 # Stack and map into the Oh fundamental zone
-ori = Orientation.stack([cluster1, cluster2, cluster3]).flatten()
-ori.symmetry = Oh
+ori = oqu.Orientation.stack([cluster1, cluster2, cluster3]).flatten()
+ori.symmetry = osy.Oh
 ori = ori.reduce()
 
 # %%
@@ -76,10 +77,10 @@ ori = ori.reduce()
 # Without symmetry
 # ----------------
 #
-# Compute misorientations, i.e. distance between orientations.
+# Compute misorientation angles, i.e. distance between orientations, without symmetry.
 
 # Remove symmetry by setting it to point group 1 (identity operation)
-ori_without_symmetry = Orientation(ori.data, symmetry=C1)
+ori_without_symmetry = oqu.Orientation(ori.data, symmetry=osy.C1)
 
 # Misorientation angles
 D1 = ori_without_symmetry.angle_with_outer(ori_without_symmetry)

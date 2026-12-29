@@ -41,17 +41,17 @@ The figure caption reads as follows
 # %%
 import numpy as np
 
-from orix.crystal_map import Phase
-from orix.plot import register_projections
-from orix.quaternion import Rotation
-from orix.vector import Miller, Vector3d
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 
-diamond = Phase(space_group=227)
-t1 = Miller.from_highest_indices(phase=diamond, uvw=[10, 10, 10])
+diamond = ocm.Phase(space_group=227)
+t1 = ove.Miller.from_highest_indices(phase=diamond, uvw=[10, 10, 10])
 print(t1)
 
 # %%
@@ -91,10 +91,10 @@ print(np.count_nonzero(rgb_mask) == t4.size)
 # Rotate directions so that [111] impinges the unit sphere in the north pole (out of
 # plane direction).
 
-vz = Vector3d.zvector()
-v111 = Vector3d([1, 1, 1])
-R1 = Rotation.from_axes_angles(vz.cross(v111), -vz.angle_with(v111))
-R2 = Rotation.from_axes_angles(vz, -15, degrees=True)
+vz = ove.Vector3d.zvector()
+v111 = ove.Vector3d([1, 1, 1])
+R1 = oqu.Rotation.from_axes_angles(vz.cross(v111), -vz.angle_with(v111))
+R2 = oqu.Rotation.from_axes_angles(vz, -15, degrees=True)
 t5 = R2 * R1 * t4
 
 # %%

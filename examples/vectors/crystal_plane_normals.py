@@ -33,18 +33,18 @@ A crystal plane normal :math:`(hkl)` is described by its normal vector
 # %%
 from diffpy.structure import Lattice, Structure
 
-from orix.crystal_map import Phase
-from orix.plot import register_projections
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 # To start with, let's create a tetragonal crystal with lattice parameters
 # :math:`a` = :math:`b` = 0.5 nm and :math:`c` = 1 nm and symmetry elements described
 # by point group *4*.
 
-tetragonal = Phase(
+tetragonal = ocm.Phase(
     point_group="4",
     structure=Structure(lattice=Lattice(0.5, 0.5, 1, 90, 90, 90)),
 )
@@ -54,7 +54,7 @@ print(tetragonal.structure.lattice)
 # %%
 # Create two crystal plane normals and plot them in the stereographic projection.
 
-g1 = Miller(hkl=[[1, 2, 0], [3, 1, 1]], phase=tetragonal)
+g1 = ove.Miller(hkl=[[1, 2, 0], [3, 1, 1]], phase=tetragonal)
 print(g1)
 
 g1.scatter(c=["b", "r"], axes_labels=["e1", "e2"], grid=True, grid_resolution=(90, 90))
@@ -73,7 +73,7 @@ print(g120.angle_with(g311, degrees=True))
 # (i.e. which lattice plane normal the [114] direction is parallel to) by accessing
 # :attr:`~orix.vector.Miller.hkl`
 
-print(Miller(uvw=[1, 1, 4], phase=tetragonal).hkl)
+print(ove.Miller(uvw=[1, 1, 4], phase=tetragonal).hkl)
 
 # %%
 # We see that the lattice vector :math:`\mathbf{t} = [114]` is perpendicular to the

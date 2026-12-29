@@ -38,14 +38,15 @@ corresponding Euler angles from the location of the click.
     link at the bottom of the page.
 """
 
+# %%
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.crystal_map import CrystalMap
-from orix.data import sdss_ferrite_austenite
-from orix.plot import IPFColorKeyTSL
+import orix.crystal_map as ocm
+import orix.data as oda
+import orix.plot as opl
 
-xmap = sdss_ferrite_austenite(allow_download=True)
+xmap = oda.sdss_ferrite_austenite(allow_download=True)
 print(xmap)
 
 pg_laue = xmap.phases[1].point_group.laue
@@ -53,7 +54,7 @@ O_au = xmap["austenite"].orientations
 O_fe = xmap["ferrite"].orientations
 
 # Get IPF colors
-ipf_key = IPFColorKeyTSL(pg_laue)
+ipf_key = opl.IPFColorKeyTSL(pg_laue)
 rgb_au = ipf_key.orientation2color(O_au)
 rgb_fe = ipf_key.orientation2color(O_fe)
 
@@ -65,7 +66,7 @@ rgb_all[xmap.phase_id == phase_id_au] = rgb_au
 rgb_all[xmap.phase_id == phase_id_fe] = rgb_fe
 
 
-def select_point(xmap: CrystalMap, rgb_all: np.ndarray) -> tuple[int, int]:
+def select_point(xmap: ocm.CrystalMap, rgb_all: np.ndarray) -> tuple[int, int]:
     """Return location of interactive user click on image.
 
     Interactive function for showing the phase name and Euler angles

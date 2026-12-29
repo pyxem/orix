@@ -34,18 +34,18 @@ with coordinates :math:`(u, v, w)` with respect to the crystal axes
 # %%
 from diffpy.structure import Lattice, Structure
 
-from orix.crystal_map import Phase
-from orix.plot import register_projections
-from orix.vector import Miller
+import orix.crystal_map as ocm
+import orix.plot as opl
+import orix.vector as ove
 
-register_projections()
+opl.register_projections()
 
 # %%
 # To start with, let's create a tetragonal crystal with lattice parameters
 # :math:`a` = :math:`b` = 0.5 nm and :math:`c` = 1 nm and symmetry elements described
 # by point group *4*.
 
-tetragonal = Phase(
+tetragonal = ocm.Phase(
     point_group="4",
     structure=Structure(lattice=Lattice(0.5, 0.5, 1, 90, 90, 90)),
 )
@@ -55,7 +55,7 @@ print(tetragonal.structure.lattice)
 # %%
 # Create two lattice directions and plot them in the stereographic projection.
 
-t1 = Miller(uvw=[[1, 2, 0], [3, 1, 1]], phase=tetragonal)
+t1 = ove.Miller(uvw=[[1, 2, 0], [3, 1, 1]], phase=tetragonal)
 print(t1)
 
 t1.scatter(c=["b", "r"], axes_labels=["e1", "e2"], grid=True, grid_resolution=(90, 90))
@@ -73,5 +73,5 @@ print(t120.angle_with(t311, degrees=True))
 # We can get the length of a direct lattice vector :math:`|\mathbf{t}|`, given in
 # lattice parameter units (nm in this case)
 
-t2 = Miller(uvw=[0, -0.5, 0.5], phase=tetragonal)
+t2 = ove.Miller(uvw=[0, -0.5, 0.5], phase=tetragonal)
 print(t2.length)

@@ -40,25 +40,26 @@ representation :math:`(\hat{\mathbf{n}}, \omega)` is necessary for consistent
 transformations between rotation representations.
 """
 
+# %%
 import matplotlib.pyplot as plt
 
-from orix.plot import register_projections
-from orix.quaternion import Rotation
-from orix.vector import Vector3d
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.vector as ove
 
 plt.rcParams.update({"font.size": 12, "grid.alpha": 0.5})
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
-R1 = Rotation.from_axes_angles([1, 1, 1], -120, degrees=True)
-R2 = Rotation.from_axes_angles([1, 1, 0], -180, degrees=True)
+R1 = oqu.Rotation.from_axes_angles([1, 1, 1], -120, degrees=True)
+R2 = oqu.Rotation.from_axes_angles([1, 1, 0], -180, degrees=True)
 R12 = R2 * R1
 
-R_all = Rotation.stack([R1, R2, R12]).squeeze()
+R_all = oqu.Rotation.stack([R1, R2, R12]).squeeze()
 print("R1, R2 and R12:\n* As quaternions:\n", R_all)
 print("* As orientation matrices:\n", R_all.to_matrix().squeeze().round(10))
 
-v_start = Vector3d.zvector()
+v_start = ove.Vector3d.zvector()
 v_end = R12 * v_start
 print(
     "Point rotated by R12:\n",
@@ -72,14 +73,14 @@ print(
 # paths (first: cyan; second: magenta)
 v_intermediate = R1 * v_start
 
-v_si_path = Vector3d.from_path_ends(Vector3d.stack([v_start, v_intermediate]))
-v_sie_path = Vector3d.from_path_ends(Vector3d.stack([v_intermediate, v_end]))
+v_si_path = ove.Vector3d.from_path_ends(ove.Vector3d.stack([v_start, v_intermediate]))
+v_sie_path = ove.Vector3d.from_path_ends(ove.Vector3d.stack([v_intermediate, v_end]))
 
 fig = plt.figure(layout="tight")
 ax0 = fig.add_subplot(121, projection="stereographic")
 ax1 = fig.add_subplot(122, projection="stereographic", hemisphere="lower")
 ax0.stereographic_grid(), ax1.stereographic_grid()
-Vector3d.stack([v_start, v_intermediate, v_end]).scatter(
+ove.Vector3d.stack([v_start, v_intermediate, v_end]).scatter(
     figure=fig,
     s=50,
     c=["r", "g", "b"],

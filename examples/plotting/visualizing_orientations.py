@@ -70,21 +70,23 @@ The projections are implemented by subclassing Matplotlib's
 :class:`matplotlib.axes.Axes` and :class:`mpl_toolkits.mplot3d.axes3d.Axes3D`.
 """
 
+# %%
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.plot import IPFColorKeyTSL, register_projections
-from orix.quaternion import Orientation, OrientationRegion
-from orix.quaternion.symmetry import D3
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.quaternion.symmetry as osy
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 np.random.seed(2319)  # Create reproducible random data
 
+# %%
 n = 30
-ori = Orientation.random(n, symmetry=D3)
+ori = oqu.Orientation.random(n, symmetry=osy.D3)
 
 # Create an orientation-dependent colormap for more informative plots
-color_key = IPFColorKeyTSL(D3)
+color_key = opl.IPFColorKeyTSL(osy.D3)
 rgb = color_key.orientation2color(ori)
 
 # %%
@@ -119,7 +121,7 @@ fig = plt.figure(figsize=(12, 3), layout="constrained")
 ax_ax = fig.add_subplot(141, projection="axangle")
 ax_rod = fig.add_subplot(142, projection="rodrigues")
 ax_hom = fig.add_subplot(143, projection="homochoric")
-ax_ipf = fig.add_subplot(144, projection="ipf", symmetry=D3)
+ax_ipf = fig.add_subplot(144, projection="ipf", symmetry=osy.D3)
 
 ax_ipf.scatter(ori, c=rgb)
 
@@ -128,7 +130,7 @@ ax_rod.set_title("Rodrigues Projection")
 ax_hom.set_title("Homochoric Projection")
 ax_ipf.set_title("Inverse Pole Figure Projection \n\n")
 
-fundamental_zone = OrientationRegion.from_symmetry(ori.symmetry)
+fundamental_zone = oqu.OrientationRegion.from_symmetry(ori.symmetry)
 
 for ax in [ax_ax, ax_rod, ax_hom]:
     ax.plot_wireframe(fundamental_zone)

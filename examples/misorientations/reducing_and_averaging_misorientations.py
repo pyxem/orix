@@ -33,7 +33,7 @@ from scipy.stats import norm
 
 import orix.plot as opl
 import orix.quaternion as oqu
-import orix.quaternion.symmetry as osm
+import orix.quaternion.symmetry as osy
 
 opl.register_projections()
 
@@ -50,7 +50,7 @@ np.random.seed(2319)
 
 # Get a random (seeded) m-3m orientation and its symmetrically equivalent inside the 432
 # fundamental zone
-pg_m3m = osm.Oh
+pg_m3m = osy.Oh
 pg_432 = pg_m3m.proper_subgroup
 ori_rand = oqu.Orientation.random(symmetry=pg_m3m)
 ori_reduced = ori_rand.reduce()
@@ -85,7 +85,7 @@ _ = ax1.legend(loc="upper center", ncols=2)
 
 # Get misorientations and their symmetrically equivalent inside the (3, 222) fundamental
 # zone
-mori_pgs = (osm.C3, osm.D2)  # (3, 222)
+mori_pgs = (osy.C3, osy.D2)  # (3, 222)
 qu_data = np.stack([norm.rvs(i, 0.06, 20) for i in [0.39, 0.28, -0.39, 0.78]]).T
 mori_clustered = oqu.Misorientation(qu_data, symmetry=mori_pgs)
 mori_reduced = mori_clustered.reduce()
@@ -124,17 +124,17 @@ _ = ax2.legend(loc="upper center", ncols=3)
 # This can be verified by comparing the following plots to Figure 5 of the same paper.
 
 groups = [
-    osm.O,
-    osm.T,
-    osm.D6,
-    osm.C6,
-    osm.C4,
-    osm.D4,
-    osm.D3,
-    osm.C3,
-    osm.D2,
-    osm.C2x,
-    osm.C1,
+    osy.O,
+    osy.T,
+    osy.D6,
+    osy.C6,
+    osy.C4,
+    osy.D4,
+    osy.D3,
+    osy.C3,
+    osy.D2,
+    osy.C2x,
+    osy.C1,
 ]
 name2group = {group.name: group for group in groups}
 
@@ -219,7 +219,7 @@ for i, (name1, name2) in enumerate(base_pairs):
 #
 # The plot below helps visualize this process.
 
-pg_222 = osm.D2
+pg_222 = osy.D2
 
 np.random.seed(2319)
 qu_data = np.stack([norm.rvs(i, 0.1, 20) for i in [0.1, 0.1, 0.2, 0.3]]).T
