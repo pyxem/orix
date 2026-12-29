@@ -12,6 +12,7 @@ obtain a :class:`~orix.crystal_map.CrystalMap`.
 
 from typing import Any
 
+from h5py import Group
 import numpy as np
 
 from orix.io.plugins._h5ebsd import H5ebsdFile
@@ -90,8 +91,8 @@ class EDAXH5ebsdFile(H5ebsdFile):
     orientation data from Hough indexing.
     """
 
-    dont_read_in_data = ["Pattern"]
-    dont_read_in_header = [
+    dont_read_in_data: list[str] = ["Pattern"]
+    dont_read_in_header: list[str] = [
         "Camera Azimuthal Angle",
         "Camera Diameter",
         "Camera Elevation Angle",
@@ -106,10 +107,10 @@ class EDAXH5ebsdFile(H5ebsdFile):
         "Voltage[KV]",
         "Working Distance",
     ]
-    dont_read_in_sem = []
-    euler = None
+    dont_read_in_sem: list[str] = []
+    euler: np.ndarray | None = None
     phases = None
-    scan_unit = "um"
+    scan_unit: str = "um"
 
     def can_read(self) -> bool:
         """Return whether the file can be read.
@@ -120,7 +121,7 @@ class EDAXH5ebsdFile(H5ebsdFile):
         """
         return self.header_dict["Grid Type"] == "SqrGrid"
 
-    def read_data_into_dictionaries(self):
+    def read_data_into_dictionaries(self) -> None:
         """Read data from the HDF5 file into dictionaries."""
         if self.sem_group_location is not None:
             self.sem_dict = self.get_dictionary(
@@ -134,7 +135,25 @@ class EDAXH5ebsdFile(H5ebsdFile):
             eg_name + "Data", recursive=True, dont_read=self.dont_read_in_data
         )
 
-    def set_sem_group_file_location(self):
+    def set_scan_group_names(self) -> None:
+        """Set names of scan HDF5 groups as a list of strings.
+
+        A scan group is either in the top group, e.g. 'Scan 1', or
+        nested inside other groups, e.g.
+        'Project 1/Sample 1/Area 1/OIM Map 1'.
+        """
+        scan_groups = []
+
+        def append_scan_group(name: str, obj) -> None:
+            if isinstance(obj, Group) and "EBSD/Header" in obj:
+                scan_groups.append(name)
+
+        self.file.visititems(append_scan_group)
+        if len(scan_groups) == 0:
+            raise ValueError(f"No scan with EBSD data found in '{self.filename}'")
+        self.scan_groups = scan_groups
+
+    def set_sem_group_file_location(self) -> None:
         """Set 'SEM' group HDF5 file location. This can either be
         'Scan 1/SEM' or 'Scan 1/EBSD/SEM'.
         """
@@ -148,14 +167,14 @@ class EDAXH5ebsdFile(H5ebsdFile):
                 location = pp + "/SEM"
         self.sem_group_location = location
 
-    def set_coordinate_arrays(self):
+    def set_coordinate_arrays(self) -> None:
         """Set coordinate arrays from dictionaries."""
         y = self.properties["y"]
         x = self.properties["x"]
         self.y = y - np.min(y)
         self.x = x - np.min(x)
 
-    def set_crystal_map_data(self):
+    def set_crystal_map_data(self) -> None:
         """Set necessary crystal map data from dictionaries."""
         self.set_properties()
         self.set_coordinate_arrays()
@@ -163,21 +182,20 @@ class EDAXH5ebsdFile(H5ebsdFile):
         self.set_phases()
         self.set_euler()
 
-    def set_map_shape(self):
+    def set_map_shape(self) -> None:
         """Set the number of map rows and columns. It is assumed that the
         order of the data points is correct and can be reshaped into a
         2D map without changing the order.
         """
-
         nrows = self.header_dict["nRows"]
         ncols = self.header_dict["nColumns"]
         self.map_shape = (nrows, ncols)
 
-    def set_phase_id(self):
+    def set_phase_id(self) -> None:
         """Set phase ID array from dictionaries."""
         self.phase_id = self.data_dict["Phase"]
 
-    def set_phases(self):
+    def set_phases(self) -> None:
         """Set phases from dictionaries, and set the phase ID of points
         not indexed to -1.
 
@@ -202,7 +220,7 @@ class EDAXH5ebsdFile(H5ebsdFile):
         self.phase_id = phase_id
         self.phases = phases
 
-    def set_properties(self):
+    def set_properties(self) -> None:
         """Set dictionary of property arrays from dictionaries."""
         self.properties = dict(
             ci=self.data_dict["CI"],
@@ -214,7 +232,7 @@ class EDAXH5ebsdFile(H5ebsdFile):
         if "Pattern Quality" in self.data_dict:
             self.properties["pq"] = self.data_dict["Pattern Quality"]
 
-    def set_euler(self):
+    def set_euler(self) -> None:
         """Set Euler angles from dictionaries. EDAX saves angles in
         radians.
         """

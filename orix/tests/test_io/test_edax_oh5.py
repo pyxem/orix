@@ -102,6 +102,23 @@ class TestEDAXOH5Reader:
             atol=1e-5,
         )
 
+    def test_nested_scan_group(self, temp_edax_oh5_file):
+        """The scan can be nested in groups for project, sample, etc."""
+        xmap1 = load(temp_edax_oh5_file)
+        # Groups named "EBSD" above the scan should not confuse the reader
+        with File(temp_edax_oh5_file, mode="r+") as f:
+            f.move("Scan 1", "Project 1/EBSD/Area 1/OIM Map 1")
+        xmap2 = load(temp_edax_oh5_file)
+        assert xmap2.shape == xmap1.shape
+        assert np.allclose(xmap2.rotations.data, xmap1.rotations.data)
+        assert np.allclose(xmap2.phase_id, xmap1.phase_id)
+
+    def test_no_scan_group_raises(self, temp_edax_oh5_file):
+        with File(temp_edax_oh5_file, mode="r+") as f:
+            del f["Scan 1/EBSD"]
+        with pytest.raises(ValueError, match="No scan with EBSD data found in "):
+            _ = load(temp_edax_oh5_file)
+
     def test_different_sem_group_file_location(self, temp_edax_oh5_file):
         xmap1 = load(temp_edax_oh5_file)
         for src, dst in [
