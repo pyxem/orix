@@ -33,6 +33,7 @@ __credits__ = [
     "Anders Christian Mathisen",
     "Zhou Xu",
     "Carter Francis",
+    "Simon Mason",
     "Simon Høgås",
     "Vincent Gao",
     "Aaron Kanzer",
