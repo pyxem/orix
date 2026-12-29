@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -18,6 +18,7 @@
 #
 
 from typing import TYPE_CHECKING, Literal
+import warnings
 
 from matplotlib import projections
 import matplotlib.collections as mcollections
@@ -29,6 +30,7 @@ from mpl_toolkits.mplot3d import Axes3D
 from mpl_toolkits.mplot3d.art3d import Line3DCollection
 import numpy as np
 
+from orix.utils._constants import VisibleDeprecationWarning
 from orix.vector.neo_euler import AxAngle, Homochoric, Rodrigues
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -60,7 +62,9 @@ class RotationPlot(Axes3D):
         fundamental_zone
             Orientation region to add to the plot as a wireframe.
         """
-        from orix.quaternion import Misorientation, OrientationRegion, Quaternion
+        from orix.quaternion.misorientation import Misorientation
+        from orix.quaternion.orientation_region import OrientationRegion
+        from orix.quaternion.quaternion import Quaternion
 
         # Project rotations into fundamental zone if necessary
         if isinstance(xs, Misorientation):
@@ -69,7 +73,13 @@ class RotationPlot(Axes3D):
                 # Orientation.symmetry returns a Symmetry object not a tuple, so pack
                 if not isinstance(symmetry, tuple):
                     symmetry = (symmetry,)
-                fundamental_zone = OrientationRegion.from_symmetry(*symmetry)
+
+                # TODO: Remove warning filtering once 0.16.0 is released
+                with warnings.catch_warnings():
+                    warnings.simplefilter(
+                        action="ignore", category=VisibleDeprecationWarning
+                    )
+                    fundamental_zone = OrientationRegion.from_symmetry(*symmetry)
             # check fundamental_zone is properly defined
             if not isinstance(fundamental_zone, OrientationRegion):
                 raise TypeError("fundamental_zone is not an OrientationRegion object.")

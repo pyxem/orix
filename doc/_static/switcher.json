@@ -1,0 +1,18 @@
+[
+    {
+        "name": "dev",
+        "version": "dev",
+        "url": "https://orix.readthedocs.io/en/latest/"
+    },
+    {
+        "name": "0.15 (stable)",
+        "version": "0.15",
+        "url": "https://orix.readthedocs.io/en/stable/",
+        "preferred": true
+    },
+    {
+        "name": "0.14",
+        "version": "0.14",
+        "url": "https://orix.readthedocs.io/en/v0.14.3/"
+    }
+]

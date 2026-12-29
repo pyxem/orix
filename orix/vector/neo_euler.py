@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -35,10 +35,10 @@ from typing import TYPE_CHECKING, Union
 
 import numpy as np
 
-from orix.vector import Vector3d
+from orix.vector.vector3d import Vector3d
 
 if TYPE_CHECKING:  # pragma: no cover
-    from orix.quaternion import Rotation
+    from orix.quaternion.rotation import Rotation
 
 
 class NeoEuler(Vector3d, abc.ABC):
