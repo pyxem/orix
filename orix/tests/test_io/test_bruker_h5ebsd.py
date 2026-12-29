@@ -109,7 +109,7 @@ class TestBrukerH5ebsdReader:
         assert np.allclose(xmap.prop["YBEAM"], map_rows.ravel())
         assert np.allclose(xmap.prop["XBEAM"], map_cols.ravel())
         assert np.allclose(xmap.phase_id, np.where(phase_id == 0, -1, phase_id))
-        data = temp_bruker_h5ebsd_file["Scan 0/EBSD/Data"]
+        data = temp_bruker_h5ebsd_file["Scan 1/EBSD/Data"]
         map_order = np.lexsort((data["X BEAM"][()], data["Y BEAM"][()]))
         euler = np.column_stack([data[i][()] for i in ["phi1", "PHI", "phi2"]])
         rot = Rotation.from_euler(np.deg2rad(euler[map_order]))
