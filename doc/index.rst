@@ -54,8 +54,8 @@ Learning resources
         :link: tutorials/index
         :link-type: doc
 
-        :octicon:`book;2em;sd-text-info` Tutorials
-        ^^^
+        .. card-header::
+            :octicon:`book;2em;sd-text-info` Tutorials
 
         In-depth guides for using orix.
 
@@ -63,8 +63,8 @@ Learning resources
         :link: examples/index
         :link-type: doc
 
-        :octicon:`zap;2em;sd-text-info` Examples
-        ^^^
+        .. card-header::
+            :octicon:`zap;2em;sd-text-info` Examples
 
         Short recipies to common tasks using orix.
 
@@ -72,8 +72,8 @@ Learning resources
         :link: reference/index
         :link-type: doc
 
-        :octicon:`code;2em;sd-text-info` API reference
-        ^^^
+        .. card-header::
+            :octicon:`code;2em;sd-text-info` API reference
 
         Descriptions of all functions, modules, and objects in orix.
 
@@ -81,8 +81,8 @@ Learning resources
         :link: dev/index
         :link-type: doc
 
-        :octicon:`people;2em;sd-text-info` Contributing
-        ^^^
+        .. card-header::
+            :octicon:`people;2em;sd-text-info` Contributing
 
         orix is a community project maintained for and by its users. There are many ways
         you can help!
