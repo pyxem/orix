@@ -1071,7 +1071,7 @@ def temp_bruker_h5ebsd_file(tmpdir, request):
     header_group.create_dataset("Grid Type", data=b"isometric")
 
     # Write rotations
-    rot_idx = np.random.choice(np.arange(len(example_rotations)), map_size)
+    rot_idx = np.arange(map_size) % len(example_rotations)
     rot = example_rotations[rot_idx][map_idx]
     data_group.create_dataset("phi1", data=rot[:, 0])
     data_group.create_dataset("PHI", data=rot[:, 1])

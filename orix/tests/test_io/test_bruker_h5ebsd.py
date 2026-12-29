@@ -21,6 +21,7 @@ import numpy as np
 import pytest
 
 from orix.io import load
+from orix.quaternion import Rotation
 
 
 class TestBrukerH5ebsdReader:
@@ -108,6 +109,11 @@ class TestBrukerH5ebsdReader:
         assert np.allclose(xmap.prop["YBEAM"], map_rows.ravel())
         assert np.allclose(xmap.prop["XBEAM"], map_cols.ravel())
         assert np.allclose(xmap.phase_id, np.where(phase_id == 0, -1, phase_id))
+        data = temp_bruker_h5ebsd_file["Scan 0/EBSD/Data"]
+        map_order = np.lexsort((data["X BEAM"][()], data["Y BEAM"][()]))
+        euler = np.column_stack([data[i][()] for i in ["phi1", "PHI", "phi2"]])
+        rot = Rotation.from_euler(np.deg2rad(euler[map_order]))
+        assert np.allclose(xmap.rotations.data, rot.data)
 
     def test_different_sem_group_file_location(self, temp_bruker_h5ebsd_file):
         """Reader finds the 'SEM' group HDF5 file location in three
