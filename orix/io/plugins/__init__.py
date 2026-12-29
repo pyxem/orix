@@ -30,6 +30,7 @@
     ang
     bruker_h5ebsd
     ctf
+    edax_oh5
     emsoft_h5ebsd
     orix_hdf5
 """
