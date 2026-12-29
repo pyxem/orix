@@ -21,6 +21,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 
+from orix._utils._diffpy_structure_utils import get_cell_parms
 from orix.crystal_map import (
     CrystalMap,
     Phase,
@@ -1214,3 +1215,42 @@ class TestCreateCoordinateArrays:
     def test_create_coordinate_arrays_raises(self):
         with pytest.raises(ValueError, match="Can only create coordinate arrays for "):
             _ = create_coordinate_arrays((1, 2, 3))
+
+
+class TestCrystalMapFromDict:
+    @pytest.mark.parametrize("not_indexed", [True, False])
+    def test_from_dict(self, not_indexed):
+        lattice = dict(a=1, b=2, c=3, alpha=90, beta=100, gamma=90)
+        d = {
+            "euler": np.array([[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]),
+            "phase_id": np.array([1, 1, 3]),
+            "x": np.array([0, 0.5, 1]),
+            "y": None,
+            "prop": {"iq": np.arange(3)},
+            "scan_unit": "um",
+            "phases": {
+                1: {"name": "a", "point_group": "432", "lattice": lattice},
+                3: {"name": "b", "point_group": "2/m", "lattice": lattice},
+            },
+        }
+        if not_indexed:
+            d["phase_id"][0] = -1
+
+        xmap = CrystalMap._from_dict(d)
+
+        assert np.allclose(xmap.rotations.to_euler(), d["euler"])
+        assert np.allclose(xmap.phase_id, d["phase_id"])
+        assert np.allclose(xmap.x, d["x"])
+        assert xmap.y is None
+        assert np.allclose(xmap.iq, d["prop"]["iq"])
+        assert xmap.scan_unit == "um"
+        if not_indexed:
+            assert xmap.phases.ids == [-1, 1, 3]
+        else:
+            assert xmap.phases.ids == [1, 3]
+        phase = xmap.phases[3]
+        assert phase.name == phase.structure.title == "b"
+        assert phase.point_group.name == "2/m"
+        assert np.allclose(
+            get_cell_parms(phase.structure.lattice), list(lattice.values())
+        )
