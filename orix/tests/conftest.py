@@ -1035,18 +1035,14 @@ def temp_bruker_h5ebsd_file(tmpdir, request):
             atom_pos_str = f"{characters[k]},{k},{k},{k},1,0".encode()
             atom_positions.create_dataset(str(k), data=atom_pos_str)
 
-    # Write SEM data
+    # Index into the map of each point in the file
+    map_idx = np.arange(map_size)
     if shuffle_order:
-        rng = np.random.default_rng()
-        # Only shuffle within rows (rows are not shuffled)
-        map_cols = map_cols.reshape(map_shape)
-        rng.shuffle(map_cols)
-        map_cols = map_cols.ravel()
-    sem_group.create_dataset("IY", data=map_rows)
-    sem_group.create_dataset("IX", data=map_cols)
+        map_idx = np.random.default_rng(42).permutation(map_size)
 
-    rc = np.array([map_rows, map_cols])
-    map_order = np.ravel_multi_index(rc, map_shape).argsort()
+    # Write SEM data
+    sem_group.create_dataset("IY", data=map_rows[map_idx])
+    sem_group.create_dataset("IX", data=map_cols[map_idx])
 
     # Write properties
     zeros_float = np.zeros(map_size, dtype=np.float32)
@@ -1060,12 +1056,12 @@ def temp_bruker_h5ebsd_file(tmpdir, request):
         ("PCY", zeros_float),
         ("RadonBandCount", zeros_int),
         ("RadonQuality", zeros_float),
-        ("Y BEAM", map_rows),
-        ("X BEAM", map_cols),
-        ("Y SAMPLE", y[map_order]),
-        ("X SAMPLE", x[map_order][::-1]),  # Bruker flips x in file
+        ("Y BEAM", map_rows[map_idx]),
+        ("X BEAM", map_cols[map_idx]),
+        ("Y SAMPLE", y[map_idx]),
+        ("X SAMPLE", x.max() - x[map_idx]),  # Bruker flips x in file
         ("Z SAMPLE", zeros_int),
-        ("Phase", phase_id[map_order]),
+        ("Phase", phase_id[map_idx]),
     ]:
         data_group.create_dataset(name, data=data)
 
@@ -1075,8 +1071,8 @@ def temp_bruker_h5ebsd_file(tmpdir, request):
     header_group.create_dataset("Grid Type", data=b"isometric")
 
     # Write rotations
-    rot_idx = np.random.choice(np.arange(len(example_rotations)), map_size)
-    rot = example_rotations[rot_idx][map_order]
+    rot_idx = np.arange(map_size) % len(example_rotations)
+    rot = example_rotations[rot_idx][map_idx]
     data_group.create_dataset("phi1", data=rot[:, 0])
     data_group.create_dataset("PHI", data=rot[:, 1])
     data_group.create_dataset("phi2", data=rot[:, 2])
