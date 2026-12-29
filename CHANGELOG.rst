@@ -23,6 +23,7 @@ Added
 - Some additional symmetries, equivalent to existing ones, are given for completeness:
   S2 (== Ci), D1 (== C2), C4i (== S4), and C3i (== S6).
 - Explicit support for Python 3.14 (has been supported for some time already).
+- Reader of crystal maps from EDAX OIM's .oh5 files.
 
 Changed
 -------
