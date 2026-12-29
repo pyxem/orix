@@ -51,17 +51,17 @@ register_projections()  # Register custom Matplotlib projections
 # set the *Oh* (:math:`m\bar{3}m``) point group symmetry.
 
 n_orientations = 50
-alpha = 65  # Lower value gives "looser" distribution
+alpha = 70  # Lower value gives "looser" distribution
 
 # Cluster 1
 cluster1 = Rotation.random_vonmises(n_orientations, alpha=alpha)
 
 # Cluster 2
-centre2 = Rotation.from_axes_angles((1, 0, 0), np.pi / 4)
+centre2 = Rotation.from_axes_angles((1, 0, 0), -45, degrees=True)
 cluster2 = Rotation.random_vonmises(n_orientations, alpha=alpha, reference=centre2)
 
 # Cluster 3
-centre3 = Rotation.from_axes_angles((1, 1, 0), np.pi / 3)
+centre3 = Rotation.from_axes_angles((1, 1, 0), -60, degrees=True)
 cluster3 = Rotation.random_vonmises(n_orientations, alpha=alpha, reference=centre3)
 
 # Stack and map into the Oh fundamental zone
@@ -81,15 +81,13 @@ ori = ori.reduce()
 # Remove symmetry by setting it to point group 1 (identity operation)
 ori_without_symmetry = Orientation(ori.data, symmetry=C1)
 
-# Misorientations
-mori1 = (~ori_without_symmetry).outer(ori_without_symmetry)
-
 # Misorientation angles
-D1 = mori1.angle
+D1 = ori_without_symmetry.angle_with_outer(ori_without_symmetry)
 
 # %%
-# Perform clustering.
+# Perform clustering
 
+D1 = D1.astype("float32")
 dbscan_naive = DBSCAN(eps=0.3, min_samples=10, metric="precomputed").fit(D1)
 print("Labels:", np.unique(dbscan_naive.labels_))
 
@@ -97,21 +95,14 @@ print("Labels:", np.unique(dbscan_naive.labels_))
 # With symmetry
 # -------------
 #
-# Compute misorientations, i.e. distance between orientations, with symmetry.
-
-mori2 = (~ori).outer(ori)
-
-mori2.symmetry = Oh
-mori2 = mori2.reduce()
-
-D2 = mori2.angle
+# Compute misorientations, i.e. distance between orientations, with symmetry
+D2 = ori.angle_with_outer(ori)
 
 # %%
-# Perform clustering.
+# Perform clustering
 
-dbscan = DBSCAN(eps=np.deg2rad(17), min_samples=20, metric="precomputed").fit(
-    D2.astype(np.float32)
-)
+D2 = D2.astype("float32")
+dbscan = DBSCAN(eps=np.deg2rad(17), min_samples=20, metric="precomputed").fit(D2)
 print("Labels:", np.unique(dbscan.labels_))
 
 # %%
@@ -121,9 +112,9 @@ print("Labels:", np.unique(dbscan.labels_))
 # Visualisation
 # =============
 #
-# Assign colours to each cluster.
+# Assign colours to each cluster
 
-color_names = [to_rgb(f"C{i}") for i in range(6)]  # ['C0', 'C1', ...]
+color_names = [to_rgb(f"C{i}") for i in range(6)]
 
 colors_naive = label2rgb(dbscan_naive.labels_, colors=color_names, bg_label=-1)
 colors = label2rgb(dbscan.labels_, colors=color_names, bg_label=-1)
@@ -153,5 +144,5 @@ def animate(angle):
 
 
 ani = manimation.FuncAnimation(
-    fig, animate, frames=np.linspace(75, 360 + 74, 90), interval=25
+    fig, animate, frames=np.linspace(75, 360 + 74, 90), interval=100
 )
