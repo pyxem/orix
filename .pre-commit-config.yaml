@@ -42,8 +42,8 @@ repos:
         # The anchor &name can be referred to with *name elsewhere
         files: &bsd_files |
           (?x)^(
-          orix/io/plugins/_h5ebsd\.py|
-          orix/io/plugins/_edax_oh5\.py
+            orix/io/plugins/_h5ebsd\.py|
+            orix/io/plugins/edax_oh5\.py
           )$
         args: ["-t", ".license_bsd.tmpl", "-cy", "-n", "orix", "-f"]
       - id: licenseheaders

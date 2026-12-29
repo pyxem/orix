@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -65,7 +65,7 @@ def file_reader(filename: str, **kwargs) -> CrystalMap:
             "region of interest is supported"
         )
     f.set_crystal_map_data()
-    return f.get_crystal_map()
+    return CrystalMap(**f.get_crystal_map_dict())
 
 
 class BrukerH5ebsdFile(H5ebsdFile):

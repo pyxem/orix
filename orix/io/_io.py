@@ -74,7 +74,13 @@ def load(filename: str | Path, **kwargs) -> CrystalMap:
 
     # TODO: Handle case where reader is None
 
-    return reader.file_reader(filename, **kwargs)
+    data = reader.file_reader(filename, **kwargs)
+    if isinstance(data, dict):
+        # Plugins with a BSD 3-Clause license cannot import the crystal
+        # map, so they return a dictionary instead
+        data = CrystalMap._from_dict(data)
+
+    return data
 
 
 def _plugin_from_manufacturer(
