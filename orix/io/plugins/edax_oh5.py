@@ -199,6 +199,8 @@ class EDAXH5ebsdFile(H5ebsdFile):
         )
         if "Pattern Quality" in self.data_dict:
             self.properties["pq"] = self.data_dict["Pattern Quality"]
+        if "SEM Signal" in self.data_dict:
+            self.properties["sem"] = self.data_dict["SEM Signal"]
 
     def set_rotations(self):
         """Set rotations from dictionaries. EDAX saves angles in radians."""
@@ -331,6 +333,7 @@ def file_writer(
     image_quality_prop: str | None = None,
     confidence_index_prop: str | None = None,
     pattern_fit_prop: str | None = None,
+    sem_sig_prop: str | None = None,
     gridtype: str = "SqrGrid",
     datasetname: str = "Scan 1",
     version: str = "9.1.0",
@@ -368,6 +371,12 @@ def file_writer(
     pattern_fit_prop
         Which map property to use as the pattern fit. If not given
         (default), ``"fit"`` or ``"patternfit"``, if present, is used,
+        otherwise just zeros. If the property has more than one value
+        per point and *index* is not given, only the first value is
+        used.
+    sem_sig_prop
+        Which map property to use as the sem signal. If not given
+        (default), ``"sem"`` or ``"semsignal"``, if present, is used,
         otherwise just zeros. If the property has more than one value
         per point and *index* is not given, only the first value is
         used.
@@ -416,6 +425,7 @@ def file_writer(
             image_quality_prop,
             confidence_index_prop,
             pattern_fit_prop,
+            sem_sig_prop,
             None,
         ],
         map_size=map_size,
@@ -424,14 +434,16 @@ def file_writer(
     iq = prop_arrays[:, 0]
     ci = prop_arrays[:, 1]
     fit = prop_arrays[:, 2]
-    pq = prop_arrays[:, 3]
+    sem = prop_arrays[:, 3]
+    pq = prop_arrays[:, 4]
     if not np.any(pq):
         pq = iq.copy()
     # Set values for not-indexed points
     iq[~indexed_points] = 0
-    pq[~indexed_points] = 0
     ci[~indexed_points] = -1
     fit[~indexed_points] = 180.0
+    sem[~indexed_points] = 0
+    pq[~indexed_points] = 0
 
     # Get the phases in the map
     pl = xmap.phases.deepcopy()
@@ -587,14 +599,9 @@ def file_writer(
         f.create_dataset(
             datasetname + "/EBSD/Data/Valid", data=np.zeros(map_size, dtype=np.int8)
         )
-        sem_sig = iq.copy()
-        sem_sig -= sem_sig.min()
-        if sem_sig.max() > 0:
-            sem_sig *= float(2**8 - 1) / sem_sig.max()
-            sem_sig = (np.round(sem_sig) - (2**7 - 1)).astype(np.int8)
-        else:
-            sem_sig = np.zeros(map_size, dtype=np.int8)
-        f.create_dataset(datasetname + "/EBSD/Data/SEM Signal", data=sem_sig)
+        f.create_dataset(
+            datasetname + "/EBSD/Data/SEM Signal", data=sem.astype(np.float32)
+        )
         f.create_dataset(
             datasetname + "/EBSD/Data/Grain ID", data=np.zeros(map_size, dtype=np.int32)
         )
@@ -738,6 +745,7 @@ def _get_prop_arrays(
         ["iq", "imagequality"],
         ["ci", "confidenceindex", "scores", "correlation"],
         ["fit", "patternfit"],
+        ["sem", "sem_sig", "semsignal"],
         ["pq", "patternquality"],
     ]
     prop_arrays = np.zeros((map_size, len(desired_prop_names)), dtype=np.float32)
