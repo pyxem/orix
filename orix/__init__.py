@@ -34,6 +34,7 @@ __credits__ = [
     "Zhou Xu",
     "Carter Francis",
     "Simon Mason",
+    "Jan Jakub Rusak",
     "Simon Høgås",
     "Vincent Gao",
     "Aaron Kanzer",
