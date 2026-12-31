@@ -113,6 +113,33 @@ class TestEDAXOH5Reader:
         assert np.allclose(xmap2.rotations.data, xmap1.rotations.data)
         assert np.allclose(xmap2.phase_id, xmap1.phase_id)
 
+    def test_scan_group_name(self, temp_edax_oh5_file):
+        name2 = "Project 1/Scan 2"
+        with File(temp_edax_oh5_file, mode="r+") as f:
+            f.copy("Scan 1", name2)
+            f[name2 + "/EBSD/Data/IQ"][...] = 2
+            f["Scan 1/EBSD/Data/IQ"][...] = 1
+            f[name2 + "/EBSD/Header/Phase/0/LGsymID"][...] = 62
+
+        xmap1 = load(temp_edax_oh5_file, scan="Scan 1")
+        assert np.allclose(xmap1.iq, 1)
+        assert xmap1.phases[0].point_group.name == "432"
+
+        xmap2 = load(temp_edax_oh5_file, scan=name2)
+        assert np.allclose(xmap2.iq, 2)
+        assert xmap2.phases[0].point_group.name == "622"
+
+        # First is read by default
+        xmap3 = load(temp_edax_oh5_file)
+        assert np.allclose(xmap3.iq, 2)
+
+        with pytest.raises(ValueError, match="Scan 'Scan 3' is not among the availabl"):
+            _ = load(temp_edax_oh5_file, scan="Scan 3")
+
+        # File is closed also when reading fails
+        with File(temp_edax_oh5_file, mode="r+"):
+            pass
+
     def test_no_scan_group_raises(self, temp_edax_oh5_file):
         with File(temp_edax_oh5_file, mode="r+") as f:
             del f["Scan 1/EBSD"]
@@ -149,6 +176,44 @@ class TestEDAXOH5Reader:
         xmap = load(temp_edax_oh5_file)
         assert xmap.phases[0].point_group.name == point_group
 
+    def test_atoms(self, temp_edax_oh5_file):
+        xmap1 = load(temp_edax_oh5_file)
+        # One atom
+        structure = xmap1.phases[0].structure
+        assert len(structure) == 1
+        assert structure[0].element == "Al"
+        assert np.allclose(structure[0].xyz, 0)
+        assert np.isclose(structure[0].occupancy, 1)
+        # No table of atoms
+        assert len(xmap1.phases[1].structure) == 0
+
+        # More than one atom, the last with an unknown element
+        name = "Scan 1/EBSD/Header/Phase/{}/Atoms"
+        with File(temp_edax_oh5_file, mode="r+") as f:
+            dtype = f[name.format(0)].dtype
+            atoms = [
+                (0, 0, 0, 1, 0, 1, 0),
+                (0.1, 0.2, 0.3, 0.5, 0, 118, 0),
+                (0.5, 0.5, 0.5, 1, 0, 0, 0),
+            ]
+            f.create_dataset(name.format(1), data=np.array(atoms, dtype=dtype))
+            # Empty table
+            del f[name.format(0)]
+            f.create_dataset(name.format(0), shape=(0,), dtype=dtype)
+        xmap2 = load(temp_edax_oh5_file)
+        assert len(xmap2.phases[0].structure) == 0
+        structure = xmap2.phases[1].structure
+        assert list(structure.element) == ["H", "Og", ""]
+        assert np.allclose(structure.xyz, [[0, 0, 0], [0.1, 0.2, 0.3], [0.5, 0.5, 0.5]])
+        assert np.allclose(structure.occupancy, [1, 0.5, 1])
+
+    def test_phase_name_is_stripped(self, temp_edax_oh5_file):
+        name = "Scan 1/EBSD/Header/Phase/0/MaterialName"
+        with File(temp_edax_oh5_file, mode="r+") as f:
+            del f[name]
+            f.create_dataset(name, data=b" Ni\r\n")
+        assert load(temp_edax_oh5_file).phases[0].name == "Ni"
+
     def test_all_indexed(self, temp_edax_oh5_file):
         with File(temp_edax_oh5_file, mode="r+") as f:
             f["Scan 1/EBSD/Data/CI"][...] = 1
@@ -178,3 +243,5 @@ class TestEDAXOH5Reader:
         assert np.allclose(
             list(phase["lattice"].values()), [4.04, 4.04, 4.04, 90, 90, 90]
         )
+        assert phase["atoms"] == [{"element": "Al", "xyz": [0, 0, 0], "occupancy": 1}]
+        assert d["phases"][1]["atoms"] == []

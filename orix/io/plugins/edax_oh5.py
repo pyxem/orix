@@ -10,7 +10,7 @@ The reader returns a dictionary. Use :func:`~orix.io.load` to directly
 obtain a :class:`~orix.crystal_map.CrystalMap`.
 """
 
-from typing import Any
+from typing import Any, LiteralString
 
 from h5py import Group
 import numpy as np
@@ -27,7 +27,7 @@ writes = False
 writes_this = None
 
 
-def file_reader(filename: str, **kwargs) -> dict[str, Any]:
+def file_reader(filename: str, scan: str | None = None, **kwargs) -> dict[str, Any]:
     """Return crystal map data from a file in EDAX OIM's oh5 file format.
 
     Use :func:`~orix.io.load` to get a crystal map.
@@ -36,6 +36,11 @@ def file_reader(filename: str, **kwargs) -> dict[str, Any]:
     ----------
     filename
         Path and file name.
+    scan
+        Name of the HDF5 group of the scan to read, e.g. "Scan 2". If
+        the group is nested inside other groups, the full name must be
+        given, e.g. "Project 1/Sample 1/Area 1/OIM Map 1". If not given,
+        the first scan in the file is read.
     **kwargs
         Keyword arguments passed to :class:`h5py.File`.
 
@@ -52,22 +57,29 @@ def file_reader(filename: str, **kwargs) -> dict[str, Any]:
         * "prop": Dictionary of property arrays of shape (n,).
         * "scan_unit": Unit of the coordinates.
         * "phases": Dictionary with phase IDs as keys and dictionaries
-          with the keys "name", "point_group", and "lattice" as values.
-          The lattice is a dictionary with the keys "a", "b", "c",
-          "alpha", "beta", and "gamma", with lengths in Angstrom and
-          angles in degrees.
+          with the keys "name", "point_group", "lattice", and "atoms"
+          as values. The lattice is a dictionary with the keys "a", "b",
+          "c", "alpha", "beta", and "gamma", with lengths in Angstrom
+          and angles in degrees. The atoms are a list of dictionaries
+          with the keys "element" (empty if unknown), "xyz" (fractional
+          coordinates), and "occupancy". The list is empty if the file
+          has no atoms.
 
     Raises
     ------
     ValueError
-        If the map is not on a square grid.
+        If the file has no scans, if *scan* is not among them, or if the
+        map is not on a square grid.
     """
     f = EDAXH5ebsdFile(filename)
     f.open(**kwargs)
-    f.set_scan_group_names()
-    f.set_sem_group_file_location()
-    f.read_data_into_dictionaries()
-    f.close()
+    try:
+        f.set_scan_group_names()
+        f.set_scan_group_name(scan)
+        f.set_sem_group_file_location()
+        f.read_data_into_dictionaries()
+    finally:
+        f.close()
     f.set_map_shape()  # Necessary when checking if we can read the data
     if not f.can_read():
         raise ValueError(
@@ -110,6 +122,7 @@ class EDAXH5ebsdFile(H5ebsdFile):
     dont_read_in_sem: list[str] = []
     euler: np.ndarray | None = None
     phases = None
+    scan_group_name: str = ""
     scan_unit: str = "um"
 
     def can_read(self) -> bool:
@@ -127,7 +140,7 @@ class EDAXH5ebsdFile(H5ebsdFile):
             self.sem_dict = self.get_dictionary(
                 self.sem_group_location, recursive=True, dont_read=self.dont_read_in_sem
             )
-        eg_name = self.scan_groups[0] + "/EBSD/"
+        eg_name = self.scan_group_name + "/EBSD/"
         self.header_dict = self.get_dictionary(
             eg_name + "Header", recursive=True, dont_read=self.dont_read_in_header
         )
@@ -153,18 +166,36 @@ class EDAXH5ebsdFile(H5ebsdFile):
             raise ValueError(f"No scan with EBSD data found in '{self.filename}'")
         self.scan_groups = scan_groups
 
+    def set_scan_group_name(self, name: str | None = None) -> None:
+        """Set name of the scan HDF5 group to read.
+
+        Parameters
+        ----------
+        name
+            One of the names in :attr:`scan_groups`. If not given, the
+            first is used.
+        """
+        if name is None:
+            name = self.scan_groups[0]
+        elif name not in self.scan_groups:
+            raise ValueError(
+                f"Scan {name!r} is not among the available scans {self.scan_groups} in "
+                f"{self.filename!r}"
+            )
+        self.scan_group_name = str(name)
+
     def set_sem_group_file_location(self) -> None:
         """Set 'SEM' group HDF5 file location. This can either be
         'Scan 1/SEM' or 'Scan 1/EBSD/SEM'.
         """
-        sg = self.scan_groups[0]
-        potential_places = [sg, sg + "/EBSD"]
+        sg = self.scan_group_name
+        potential_places = [sg, f"{sg}/EBSD"]
         location = None
         for pp in potential_places:
             if "SEM-PRIAS Images" in self.file[pp].keys():
-                location = pp + "/SEM-PRIAS Images"
+                location = f"{pp}/SEM-PRIAS Images"
             elif "SEM" in self.file[pp].keys():
-                location = pp + "/SEM"
+                location = f"{pp}/SEM"
         self.sem_group_location = location
 
     def set_coordinate_arrays(self) -> None:
@@ -253,16 +284,62 @@ def _get_phase_dict(dictionary: dict[str, Any]) -> dict[str, Any]:
     phase_dict
         See :func:`file_reader` for the keys.
     """
-    # TODO: Add atom parsing once a test file with such is available
     lattice = {}
     for name in ["a", "b", "c", "alpha", "beta", "gamma"]:
         lattice[name] = dictionary[f"Lattice Constant {name}"]
     laue_group = str(dictionary["LGsymID"])
     return {
-        "name": dictionary["MaterialName"],
+        "name": dictionary["MaterialName"].strip(),
         "point_group": _REVERSE_EDAX_POINT_GROUP_ALIASES.get(laue_group, laue_group),
         "lattice": lattice,
+        "atoms": _get_atom_dicts(dictionary.get("Atoms", [])),
     }
+
+
+def _get_atom_dicts(atoms: np.ndarray | np.void | list) -> list[dict[str, Any]]:
+    """Return a list of dictionaries describing atoms from the table of
+    atoms of a phase in an EDAX oh5 file.
+
+    Parameters
+    ----------
+    atoms
+        Structured array with one row per atom, or a single row.
+
+    Returns
+    -------
+    atom_dicts
+        See :func:`file_reader` for the keys.
+
+    Notes
+    -----
+    The Debye-Waller factor is not returned because its unit is unknown.
+    The ion charge is not returned because it is not always sensible,
+    e.g. -16640 for Ni in a file from OIM Analysis 9.1.0.
+    """
+    atom_dicts = []
+    for atom in np.atleast_1d(atoms):
+        element = ""
+        atomic_number = int(atom["Atomic Number"])
+        if 1 <= atomic_number <= len(_ELEMENTS):
+            element = _ELEMENTS[atomic_number - 1]
+        atom_dicts.append(
+            {
+                "element": element,
+                "xyz": [float(atom["X"]), float(atom["Y"]), float(atom["Z"])],
+                "occupancy": float(atom["Occupancy"]),
+            }
+        )
+    return atom_dicts
+
+
+# Chemical symbols in order of increasing atomic number, starting at 1
+_ELEMENTS: list[LiteralString] = (
+    "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn "
+    "Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce "
+    "Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At "
+    "Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn "
+    "Nh Fl Mc Lv Ts Og"
+).split()
 
 
 # Point group alias mapping. This is needed because in EDAX TSL OIM

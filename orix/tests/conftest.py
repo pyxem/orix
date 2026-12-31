@@ -1149,6 +1149,20 @@ def temp_edax_oh5_file(tmp_path, request):
                 pg.create_dataset(
                     f"Lattice Constant {label}", data=np.array([val], dtype=np.float32)
                 )
+        # Not all phases have a table of atoms
+        atoms = np.array(
+            [(0, 0, 0, 1, 0.0027, 13, -16640)],
+            dtype=[
+                ("X", "<f4"),
+                ("Y", "<f4"),
+                ("Z", "<f4"),
+                ("Occupancy", "<f4"),
+                ("Debye-Waller Factor", "<f4"),
+                ("Atomic Number", "<i2"),
+                ("Ion Charge", "<i2"),
+            ],
+        )
+        header.create_dataset(f"Phase/{pids[0]}/Atoms", data=atoms)
 
         for k, arr in [
             ("Phi1", rot[:, 0]),
