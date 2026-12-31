@@ -1164,7 +1164,10 @@ class CrystalMap:
         ~orix.io.load
         """
         # TODO: Make Phase and PhaseList deserialize themselves
-        phases = {}
+        phase_ids = []
+        names = []
+        point_groups = []
+        structures = []
         for phase_id, phase in dictionary["phases"].items():
             atoms = []
             for atom in phase.get("atoms", []):
@@ -1175,16 +1178,23 @@ class CrystalMap:
                         occupancy=atom["occupancy"],
                     )
                 )
-            phases[phase_id] = Phase(
-                name=phase["name"],
-                point_group=phase["point_group"],
-                structure=Structure(
+            phase_ids.append(phase_id)
+            names.append(phase["name"])
+            point_groups.append(phase["point_group"])
+            structures.append(
+                Structure(
                     title=phase["name"],
                     lattice=Lattice(**phase["lattice"]),
                     atoms=atoms,
-                ),
+                )
             )
-        phase_list = PhaseList(phases)
+        # Pass lists, not phases, to get a unique color for each phase
+        phase_list = PhaseList(
+            names=names,
+            point_groups=point_groups,
+            ids=phase_ids,
+            structures=structures,
+        )
         if -1 in dictionary["phase_id"]:
             phase_list.add_not_indexed()
 

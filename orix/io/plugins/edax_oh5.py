@@ -163,7 +163,8 @@ class EDAXH5ebsdFile(H5ebsdFile):
 
         self.file.visititems(append_scan_group)
         if len(scan_groups) == 0:
-            raise ValueError(f"No scan with EBSD data found in '{self.filename}'")
+            raise ValueError(f"No scan with EBSD data found in {self.filename!r}")
+
         self.scan_groups = scan_groups
 
     def set_scan_group_name(self, name: str | None = None) -> None:
@@ -230,11 +231,10 @@ class EDAXH5ebsdFile(H5ebsdFile):
         """Set phases from dictionaries, and set the phase ID of points
         not indexed to -1.
 
-        OIM 8.6 uses 1-based phase IDs in ``Header/Phase`` with ``0`` in
-        ``Data/Phase`` reserved for unindexed points. OIM 9.x uses
-        0-based phase IDs in ``Header/Phase`` where ``0`` is the first
-        indexed phase and unindexed points have ``CI == -1`` (or
-        ``Phase < 0``).
+        OIM 8.6 uses 1-based phase IDs in "Header/Phase" with 0 in
+        "Data/Phase" reserved for unindexed points. OIM 9.x uses 0-based
+        phase IDs in "Header/Phase" where 0 is the first indexed phase
+        and unindexed points have ``CI == -1`` (or ``Phase < 0``).
         """
         phases = {}
         for phase_id, phase_dict in self.header_dict.get("Phase", {}).items():

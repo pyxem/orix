@@ -1253,8 +1253,10 @@ class TestCrystalMapFromDict:
         assert xmap.scan_unit == "um"
         if not_indexed:
             assert xmap.phases.ids == [-1, 1, 3]
+            assert xmap.phases.colors == ["white", "tab:blue", "tab:orange"]
         else:
             assert xmap.phases.ids == [1, 3]
+            assert xmap.phases.colors == ["tab:blue", "tab:orange"]
         phase = xmap.phases[3]
         assert phase.name == phase.structure.title == "b"
         assert phase.point_group.name == "2/m"
@@ -1266,3 +1268,16 @@ class TestCrystalMapFromDict:
         assert atom.element == "Fe"
         assert np.allclose(atom.xyz, [0.1, 0.2, 0.3])
         assert atom.occupancy == 0.5
+
+    def test_from_dict_no_phases(self):
+        d = {
+            "euler": np.zeros((2, 3)),
+            "phase_id": np.array([-1, -1]),
+            "x": np.arange(2),
+            "y": None,
+            "prop": {},
+            "scan_unit": "um",
+            "phases": {},
+        }
+        xmap = CrystalMap._from_dict(d)
+        assert xmap.phases.ids == [-1]
