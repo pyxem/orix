@@ -22,7 +22,6 @@ frames.
 .. nbgallery::
 
     point_groups
-    crystal_directions
     inverse_pole_figures
 
 Orientations
