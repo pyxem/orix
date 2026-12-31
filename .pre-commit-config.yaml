@@ -16,6 +16,8 @@
 ## You should have received a copy of the GNU General Public License
 ## along with orix. If not, see <http://www.gnu.org/licenses/>.
 ##
+
+default_install_hook_types: [pre-commit, commit-msg]
 exclude: ^\.github/pull_request_template.md
 
 repos:
@@ -38,8 +40,8 @@ repos:
     rev: v0.8.8
     hooks:
       - id: licenseheaders
-        name: licenseheaders (BSD-3-Clause)
-        # The anchor &name can be referred to with *name elsewhere
+        name: licenseheaders (BSD 3-clause)
+        # The anchor &name must be referred to with *name elsewhere
         files: &bsd_files |
           (?x)^(
             orix/io/plugins/_h5ebsd\.py|
@@ -50,6 +52,11 @@ repos:
         name: licenseheaders (GPL-3.0-or-later)
         exclude: *bsd_files
         args: ["-t", ".license.tmpl", "-cy", "-n", "orix", "-f"]
+  - repo: https://github.com/hyperspy/.github
+    # Keep this revision in sync with .github/workflows/ai_policy_compliance.yml
+    rev: 267caabd9579a10d8614d8dcc3cb74f02132b73e
+    hooks:
+      - id: check-ai-co-author
 
 # https://pre-commit.ci/#configuration
 ci:
