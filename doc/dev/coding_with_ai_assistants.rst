@@ -8,7 +8,7 @@ orix welcomes contributions produced with the help of AI assistants, as long as
 contributors review, understand, and take full responsibility for the code they submit.
 All contributions, regardless of how they were authored, must pass the same quality bar.
 Our AI policy can be found
-`here <https://github.com/pyxem/orix/blob/main/AI-POLICY.md>`_.
+`here <https://github.com/pyxem/orix/blob/main/AI-POLICY.md>`__.
 
 The HyperSpy project has a great guide on how to
 :doc:`code with AI assistants <hyperspy:dev_guide/coding_with_ai>`, detailing what the
@@ -35,7 +35,7 @@ AGENTS.md file
 ==============
 
 orix uses a single ``AGENTS.md`` file at the root level, inspired by HyperSpy and the
-`agents.md <https://agents.md>`_ format.
+`agents.md <https://agents.md>`__ format.
 It contains commands and conventions that AI agents cannot easily infer from the code.
 
 Edit the file directly, like any other documentation:
@@ -44,3 +44,13 @@ Edit the file directly, like any other documentation:
 - Add a rule when agents repeatedly make the same mistake.
 - Link to this guide instead of repeating it, and leave out overviews of files and
   directories, since these quickly become outdated.
+
+
+References
+==========
+
+- `Scientific Python Blog post on Community Considerations Around AI Contributions
+  <https://blog.scientific-python.org/scientific-python/community-considerations-around-ai>`__
+- `NumPy AI policy <https://numpy.org/doc/stable/dev/ai_policy.html>`__
+- `Guidelines for using AI tools in the Python Developers Guide
+  <https://devguide.python.org/getting-started/ai-tools/index.html>`__
