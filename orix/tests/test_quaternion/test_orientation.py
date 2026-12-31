@@ -35,7 +35,9 @@ from orix.quaternion.symmetry import (
     C4,
     C3,
     D3,
+    D4,
     D6,
+    D6h,
     T,
     O,
     Oh,
@@ -44,6 +46,20 @@ from orix.quaternion.symmetry import (
 
 # isort: on
 from orix.vector import Miller, Vector3d
+
+
+def smallest_angles(ori1, ori2):
+    """Smallest angles in degrees from all equivalent orientations, with
+    the shape of ori1 followed by the shape of ori2.
+    """
+    # A symmetry operation is applied to an orientation from the
+    # left. Two orientations are separated by the angle given by
+    # their 4D dot product.
+    eq1 = Rotation(ori1.symmetry.proper_subgroup).outer(Rotation(ori1))
+    eq2 = Rotation(ori2.symmetry.proper_subgroup).outer(Rotation(ori2))
+    dp = np.abs(np.tensordot(eq1.data, eq2.data, axes=(-1, -1)))
+    dp = dp.max(axis=(0, eq1.ndim))
+    return np.rad2deg(2 * np.arccos(np.clip(dp, 0, 1)))
 
 
 @pytest.fixture
@@ -572,6 +588,57 @@ class TestOrientation:
         ang_rad = (~o).angle_with(o)
         ang_deg = (~o).angle_with(o, degrees=True)
         assert np.allclose(np.rad2deg(ang_rad), ang_deg)
+
+    def test_angle_equivalent_orientations_two_symmetries(self):
+        """Equivalent orientations of a hexagonal crystal have the same
+        angle to a cubic crystal.
+        """
+        # Rotated by 60 degrees about the six-fold axis
+        ori1 = Orientation.from_euler(
+            [[150, 80, 10], [150, 80, 70], [150, 80, 130]], symmetry=D6h, degrees=True
+        )
+        ori2 = Orientation.from_euler([0, 0, 0], symmetry=Oh, degrees=True)
+        assert np.allclose(ori1.angle_with(ori1[0]), 0)
+
+        angle = 32.293
+        assert np.allclose(smallest_angles(ori1, ori2), angle, atol=1e-3)
+
+        # Test all paths to the same result
+        angles = [
+            ori1.angle_with(ori2, degrees=True),
+            ori2.angle_with(ori1, degrees=True),
+            ori1.angle_with_outer(ori2, degrees=True),
+            ori2.angle_with_outer(ori1, degrees=True),
+            ori1.angle_with_outer(ori2, lazy=True, progressbar=False, degrees=True),
+            ori2.angle_with_outer(ori1, lazy=True, progressbar=False, degrees=True),
+            np.rad2deg(2 * np.arccos(ori1.dot(ori2))),
+            np.rad2deg(2 * np.arccos(ori2.dot(ori1))),
+            np.rad2deg(2 * np.arccos(ori1.dot_outer(ori2))),
+            np.rad2deg(2 * np.arccos(ori2.dot_outer(ori1))),
+        ]
+        for a in angles:
+            assert a.size == 3
+            assert np.allclose(a, angle, atol=1e-3)
+
+    @pytest.mark.parametrize(
+        "sym1, sym2",
+        [(D6h, Oh), (Oh, D6h), (D3, O), (O, D3), (Oh, Oh), (D6, D3), (O, D4)],
+    )
+    def test_angle_with_outer_two_symmetries(self, sym1, sym2):
+        rng = np.random.default_rng(42)
+        ori1 = Orientation(rng.normal(size=(3, 2, 4)), symmetry=sym1).unit
+        ori2 = Orientation(rng.normal(size=(5, 4)), symmetry=sym2).unit
+
+        desired = smallest_angles(ori1, ori2)
+        assert desired.shape == (3, 2, 5)
+
+        angles12 = ori1.angle_with_outer(ori2, degrees=True)
+        angles21 = ori2.angle_with_outer(ori1, degrees=True)
+        assert np.allclose(angles12, desired)
+        assert np.allclose(angles21, desired.transpose(2, 0, 1))
+
+        dp = ori1.dot_outer(ori2)
+        assert np.allclose(np.rad2deg(2 * np.arccos(dp)), desired)
 
     def test_negate_orientation(self):
         o = Orientation.identity()

@@ -1200,10 +1200,7 @@ def get_point_group(space_group_number: int, proper: bool = False) -> Symmetry:
         return spacegroup2pointgroup_dict[pgn]["improper"]
 
 
-# Point group alias mapping. This is needed because in EDAX TSL OIM
-# Analysis 7.2, e.g. point group 432 is entered as 43.
-# Used when reading a phase's point group from an EDAX ANG file header
-_EDAX_POINT_GROUP_ALIASES = {
+_EDAX_POINT_GROUP_ALIASES: dict[str, list[str]] = {
     "121": ["20"],
     "2/m": ["2"],
     "222": ["22"],
@@ -1213,6 +1210,33 @@ _EDAX_POINT_GROUP_ALIASES = {
     "432": ["43"],
     "m-3m": ["m3m"],
 }
+
+
+def _get_point_group_from_edax_alias(alias: str) -> str | None:
+    """Return a point group from a point group alias used in the EDAX
+    TSL OIM Analysis software.
+
+    None is returned if no point group matches *alias*.
+    """
+    for group, group_aliases in _EDAX_POINT_GROUP_ALIASES.items():
+        if alias in group_aliases:
+            return group
+    return None
+
+
+def _get_edax_alias_from_point_group(group: str) -> str | None:
+    """Return a point group alias used in the EDAX TSL OIM Analysis
+    software given a point *group*.
+
+    None is returned if no alias matches *group*.
+
+    There may be more than one alias for a point group. If so, the first
+    alias is used.
+    """
+    for group_with_aliases, group_aliases in _EDAX_POINT_GROUP_ALIASES.items():
+        if group == group_with_aliases:
+            return group_aliases[0]
+    return None
 
 
 def _get_laue_group_name(name: str) -> str | None:

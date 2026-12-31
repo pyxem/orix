@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -65,7 +65,7 @@ def file_reader(filename: str, refined: bool = False, **kwargs) -> CrystalMap:
     f.read_data_into_dictionaries()
     f.set_crystal_map_data()
     f.close()
-    return f.get_crystal_map()
+    return CrystalMap(**f.get_crystal_map_dict())
 
 
 class EMsoftH5ebsdFile(H5ebsdFile):

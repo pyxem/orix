@@ -16,7 +16,10 @@
 ## You should have received a copy of the GNU General Public License
 ## along with orix. If not, see <http://www.gnu.org/licenses/>.
 ##
+exclude: ^\.github/pull_request_template.md
+
 repos:
+  # https://black.readthedocs.io/en/stable/index.html
   - repo: https://github.com/psf/black-pre-commit-mirror
     rev: 26.12.0
     hooks:
@@ -32,30 +35,27 @@ repos:
         args:
           [--profile=black, --filter-files, --force-sort-within-sections]
   - repo: https://github.com/johann-petrak/licenseheaders.git
-    rev: 'v0.8.8'
+    rev: v0.8.8
     hooks:
-        # TODO: Uncomment once we start using the license template
-        # - id: licenseheaders
-        #   files: ^orix/example/file\.py$
-        #   name: licenseheaders (BSD-3-Clause)
-        #   args: ["-t", ".license_bsd.tmpl", "-cy", "-n", "orix", "-f"]
-        - id: licenseheaders
-          name: licenseheaders (GPL-3.0-or-later)
-          # TODO: Uncomment once we start using the BSD-3 license
-          # template
-          # exclude: ^orix/example/file\.py$
-          args: [
-            "-t", ".license.tmpl",
-            "-cy",
-            "-n", "orix",
-            "--additional-extensions", "python=.pyi",
-            "--exclude", "*/pull_request_template.md",
-            "-f",
-          ]
+      - id: licenseheaders
+        name: licenseheaders (BSD-3-Clause)
+        # The anchor &name can be referred to with *name elsewhere
+        files: &bsd_files |
+          (?x)^(
+            orix/io/plugins/_h5ebsd\.py|
+            orix/io/plugins/edax_oh5\.py
+          )$
+        args: ["-t", ".license_bsd.tmpl", "-cy", "-n", "orix", "-f"]
+      - id: licenseheaders
+        name: licenseheaders (GPL-3.0-or-later)
+        exclude: *bsd_files
+        args: ["-t", ".license.tmpl", "-cy", "-n", "orix", "-f"]
+
 # https://pre-commit.ci/#configuration
 ci:
-  # Don't run automatically on PRs, instead add the comment
-  # "pre-commit.ci autofix" on a pull request to manually trigger auto-fixing
+  # Don't run automatically on PRs, instead add the comment "pre-commit.ci autofix" on a
+  # pull request to manually trigger auto-fixing
   autofix_prs: false
+  autoupdate_schedule: monthly
   # TODO: Remove skip once (nearly) all files are formatted with the license template
   skip: [licenseheaders]

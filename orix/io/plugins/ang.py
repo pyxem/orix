@@ -34,7 +34,7 @@ from orix._utils._diffpy_structure_utils import get_cell_parms
 from orix.crystal_map._phase_list import PhaseList
 from orix.crystal_map.crystal_map import CrystalMap, create_coordinate_arrays
 from orix.quaternion.rotation import Rotation
-from orix.quaternion.symmetry import _EDAX_POINT_GROUP_ALIASES
+from orix.quaternion.symmetry import _get_edax_alias_from_point_group
 
 __all__ = ["file_reader", "file_writer"]
 
@@ -642,10 +642,9 @@ def _get_header_from_phases(xmap: CrystalMap) -> str:
         else:
             proper_point_group = phase.point_group.proper_subgroup
             point_group_name = proper_point_group.name
-            for key, aliases in _EDAX_POINT_GROUP_ALIASES.items():
-                if point_group_name == key:
-                    point_group_name = aliases[0]
-                    break
+            alias = _get_edax_alias_from_point_group(point_group_name)
+            if alias is not None:
+                point_group_name = alias
         header += (
             f"Phase {phase_id}\n"
             f"MaterialName    {phase_name}\n"

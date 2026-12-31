@@ -1,26 +1,13 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
-# This file is part of orix.
+# SPDX-License-Identifier: BSD-3-Clause
 #
-# orix is free software: you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation, either version 3 of the License, or
-# (at your option) any later version.
-#
-# orix is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#
-# You should have received a copy of the GNU General Public License
-# along with orix. If not, see <http://www.gnu.org/licenses/>.
-#
+
+from typing import Any
 
 from h5py import File, Group
 import numpy as np
-
-from orix.crystal_map.crystal_map import CrystalMap
 
 
 def hdf5group2dict(
@@ -76,7 +63,7 @@ def hdf5group2dict(
 
 class H5ebsdFile:
     """Base class for HDF5 files in the h5ebsd format containing
-    orientation data to be returned as a crystal map.
+    orientation data.
 
     Parameters
     ----------
@@ -144,23 +131,25 @@ class H5ebsdFile:
         """
         return hdf5group2dict(self.file[group_name], **kwargs)
 
-    def get_crystal_map(self) -> CrystalMap:
-        """Return a crystal map from instance properties.
+    def get_crystal_map_dict(self) -> dict[str, Any]:
+        """Return a dictionary of keyword arguments for creating a
+        crystal map from instance properties.
 
         Returns
         -------
-        xmap
-            Crystal map.
+        xmap_dict
+            Dictionary with the keys "rotations", "phase_id", "x", "y",
+            "phase_list", "prop", and "scan_unit".
         """
-        return CrystalMap(
-            rotations=self.rotations,
-            phase_id=self.phase_id,
-            x=self.x,
-            y=self.y,
-            phase_list=self.phase_list,
-            prop=self.properties,
-            scan_unit=self.scan_unit,
-        )
+        return {
+            "rotations": self.rotations,
+            "phase_id": self.phase_id,
+            "x": self.x,
+            "y": self.y,
+            "phase_list": self.phase_list,
+            "prop": self.properties,
+            "scan_unit": self.scan_unit,
+        }
 
     def set_scan_group_names(self) -> None:
         """Set name of scan HDF5 groups in top group as a list of
