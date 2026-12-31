@@ -23,6 +23,7 @@ import copy
 import logging
 from typing import Any
 
+from diffpy.structure import Atom, Lattice, Structure
 import matplotlib.figure as mfigure
 import matplotlib.pyplot as plt
 import numpy as np
@@ -335,6 +336,8 @@ class CrystalMap:
         # __getitem__())
         self._original_shape = self._data_shape_from_coordinates(only_is_in_data=False)
 
+    # -------------------------- Properties -------------------------- #
+
     @property
     def id(self) -> np.ndarray:
         """Return the ID of points in data."""
@@ -613,6 +616,8 @@ class CrystalMap:
         present_coordinates = [k for k, v in self._coordinates.items() if v is not None]
         return {i: coord for i, coord in zip(range(self.ndim), present_coordinates)}
 
+    # ------------------------ Dunder methods ------------------------ #
+
     def __getattr__(self, item) -> Any:
         """Return an attribute in the :attr:`prop` dictionary directly
         from the ``CrystalMap`` instance.
@@ -778,6 +783,8 @@ class CrystalMap:
         representation += f"Scan unit: {self.scan_unit}"
 
         return representation
+
+    # ------------------------ Public methods ------------------------ #
 
     def deepcopy(self) -> CrystalMap:
         """Return a deep copy using :func:`copy.deepcopy` function."""
@@ -1074,6 +1081,8 @@ class CrystalMap:
         if return_figure:
             return fig
 
+    # ------------------------ Private methods ----------------------- #
+
     def _data_slices_from_coordinates(
         self, only_is_in_data: bool = True
     ) -> tuple[slice, ...]:
@@ -1124,6 +1133,80 @@ class CrystalMap:
         for dim_slice in self._data_slices_from_coordinates(only_is_in_data):
             data_shape.append(dim_slice.stop - dim_slice.start)
         return tuple(data_shape)
+
+    # TODO: Add the inverse, _to_dict(), so that writers in
+    # orix.io.plugins with a BSD 3-Clause license, which cannot import
+    # from here, can write a crystal map
+    @classmethod
+    def _from_dict(cls, dictionary: dict) -> CrystalMap:
+        """Return a crystal map from a dictionary without orix objects.
+
+        Parameters
+        ----------
+        dictionary
+            Dictionary with the keys "euler" (Bunge Euler angles in
+            radians), "phase_id" (-1 for points not indexed), "x", "y",
+            "prop", "scan_unit", and "phases". The latter is a
+            dictionary with phase IDs as keys and dictionaries with the
+            keys "name", "point_group", and "lattice" as values. The
+            lattice is a dictionary of keyword arguments passed to
+            :class:`~diffpy.structure.lattice.Lattice`. A phase can also
+            have the key "atoms", a list of dictionaries with the keys
+            "element", "xyz" (fractional coordinates), and "occupancy".
+
+        Returns
+        -------
+        xmap
+            Crystal map.
+
+        See Also
+        --------
+        ~orix.io.load
+        """
+        # TODO: Make Phase and PhaseList deserialize themselves
+        phase_ids = []
+        names = []
+        point_groups = []
+        structures = []
+        for phase_id, phase in dictionary["phases"].items():
+            atoms = []
+            for atom in phase.get("atoms", []):
+                atoms.append(
+                    Atom(
+                        atype=atom["element"],
+                        xyz=atom["xyz"],
+                        occupancy=atom["occupancy"],
+                    )
+                )
+            phase_ids.append(phase_id)
+            names.append(phase["name"])
+            point_groups.append(phase["point_group"])
+            structures.append(
+                Structure(
+                    title=phase["name"],
+                    lattice=Lattice(**phase["lattice"]),
+                    atoms=atoms,
+                )
+            )
+        # Pass lists, not phases, to get a unique color for each phase
+        phase_list = PhaseList(
+            names=names,
+            point_groups=point_groups,
+            ids=phase_ids,
+            structures=structures,
+        )
+        if -1 in dictionary["phase_id"]:
+            phase_list.add_not_indexed()
+
+        return cls(
+            rotations=Rotation.from_euler(dictionary["euler"]),
+            phase_id=dictionary["phase_id"],
+            x=dictionary["x"],
+            y=dictionary["y"],
+            phase_list=phase_list,
+            prop=dictionary["prop"],
+            scan_unit=dictionary["scan_unit"],
+        )
 
 
 def _data_slices_from_coordinates(

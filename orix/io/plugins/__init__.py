@@ -30,11 +30,12 @@
     ang
     bruker_h5ebsd
     ctf
+    edax_oh5
     emsoft_h5ebsd
     orix_hdf5
 """
 
-from orix.io.plugins import ang, bruker_h5ebsd, ctf, emsoft_h5ebsd, orix_hdf5
+from orix.io.plugins import ang, bruker_h5ebsd, ctf, edax_oh5, emsoft_h5ebsd, orix_hdf5
 
 plugin_list = [
     ang,
@@ -42,4 +43,5 @@ plugin_list = [
     ctf,
     emsoft_h5ebsd,
     orix_hdf5,
+    edax_oh5,
 ]

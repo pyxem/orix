@@ -1084,6 +1084,107 @@ def temp_bruker_h5ebsd_file(tmpdir, request):
     yield f
 
 
+@pytest.fixture
+def temp_edax_oh5_file(tmp_path, request):
+    """Create a dummy EDAX OIM .oh5 file from input parameters."""
+    params = (
+        (5, 3),
+        (0.1, 0.1),
+        np.array([[1.6, 2.4, 4.5], [1.5, 2.3, 4.4]]),
+        "9.1.0",
+        True,
+    )
+    map_shape, (dy, dx), example_rot, version, include_pq = getattr(
+        request, "param", params
+    )
+    ny, nx = map_shape
+    d, map_size = create_coordinate_arrays(map_shape, (dy, dx))
+    rng = np.random.default_rng(0)
+    phase_id = rng.choice([1, 2] if version == "8.6" else [0, 1], map_size)
+    ci = rng.random(map_size).astype(np.float32)
+    iq = rng.uniform(1e3, 1e6, size=map_size).astype(np.float32)
+    fit = rng.uniform(0, 3, size=map_size).astype(np.float32)
+    rot = example_rot[rng.choice(len(example_rot), map_size)].astype(np.float32)
+
+    non_indexed = rng.choice(map_size, replace=False, size=int(map_size * 0.1))
+    phase_id[non_indexed] = 0
+    ci[non_indexed], fit[non_indexed], iq[non_indexed], rot[non_indexed] = (
+        -1.0,
+        180.0,
+        0.0,
+        0.0,
+    )
+
+    with File(tmp_path / "edax_oh5_file.oh5", mode="w") as f:
+        f.create_dataset("Manufacturer", data=b"EDAX")
+        f.create_dataset("Version", data=f"OIM Analysis {version}".encode("latin-1"))
+        ebsd = f.create_group("Scan 1/EBSD")
+        header, data, sem = (
+            ebsd.create_group("Header"),
+            ebsd.create_group("Data"),
+            ebsd.create_group("SEM"),
+        )
+        header.create_dataset("Grid Type", data=b"SqrGrid")
+        for k, val, dt in [
+            ("nRows", ny, np.int32),
+            ("nColumns", nx, np.int32),
+            ("Step Y", dy, np.float32),
+            ("Step X", dx, np.float32),
+        ]:
+            header.create_dataset(k, data=np.array([val], dtype=dt))
+
+        pids = ("1", "2") if version == "8.6" else ("0", "1")
+        for pid, name, sg, lg, lat in [
+            (pids[0], "Aluminum", 225, 43, (4.04, 4.04, 4.04, 90, 90, 90)),
+            (pids[1], "Iron", 229, 43, (2.867, 2.867, 2.867, 90, 90, 90)),
+        ]:
+            pg = header.create_group(f"Phase/{pid}")
+            pg.create_dataset("MaterialName", data=name.encode("latin-1"))
+            pg.create_dataset("LGsymID", data=np.array([lg], dtype=np.int32))
+            if version == "9.1.0":
+                pg.create_dataset(
+                    "SpaceGroupNumber", data=np.array([sg], dtype=np.int32)
+                )
+            for label, val in zip(["a", "b", "c", "alpha", "beta", "gamma"], lat):
+                pg.create_dataset(
+                    f"Lattice Constant {label}", data=np.array([val], dtype=np.float32)
+                )
+        # Not all phases have a table of atoms
+        atoms = np.array(
+            [(0, 0, 0, 1, 0.0027, 13, -16640)],
+            dtype=[
+                ("X", "<f4"),
+                ("Y", "<f4"),
+                ("Z", "<f4"),
+                ("Occupancy", "<f4"),
+                ("Debye-Waller Factor", "<f4"),
+                ("Atomic Number", "<i2"),
+                ("Ion Charge", "<i2"),
+            ],
+        )
+        header.create_dataset(f"Phase/{pids[0]}/Atoms", data=atoms)
+
+        for k, arr in [
+            ("Phi1", rot[:, 0]),
+            ("Phi", rot[:, 1]),
+            ("Phi2", rot[:, 2]),
+            ("CI", ci),
+            ("IQ", iq),
+            ("Fit", fit),
+            ("Phase", phase_id.astype(np.int8)),
+            ("X Position", d["x"].astype(np.float32)),
+            ("Y Position", d["y"].astype(np.float32)),
+        ]:
+            data.create_dataset(k, data=arr)
+        if include_pq:
+            data.create_dataset("Pattern Quality", data=iq)
+        map_rows, map_cols = np.indices(map_shape)
+        sem.create_dataset("IX", data=map_cols.ravel())
+        sem.create_dataset("IY", data=map_rows.ravel())
+
+    yield str(tmp_path / "edax_oh5_file.oh5")
+
+
 # --------------------------- Other files ---------------------------- #
 
 

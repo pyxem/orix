@@ -105,6 +105,15 @@ class TestBrukerH5ebsdReader:
         assert np.allclose(y.ravel(), xmap.y)
         assert np.allclose(x.ravel(), xmap.x)
 
+    def test_unique_phase_colors(self, temp_bruker_h5ebsd_file):
+        """Phases get different colors."""
+        f = temp_bruker_h5ebsd_file
+        f["Scan 1/EBSD/Data/Phase"][:2] = [1, 2]  # Ensure both are in the map
+        xmap = load(f.filename)
+        assert xmap.phases.ids == [1, 2]
+        assert xmap.phases.names == ["a", "b"]
+        assert xmap.phases.colors == ["tab:blue", "tab:orange"]
+
     def test_different_sem_group_file_location(self, temp_bruker_h5ebsd_file):
         """Reader finds the 'SEM' group HDF5 file location in three
         cases, the final where it is not present at all.

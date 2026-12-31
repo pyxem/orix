@@ -23,6 +23,7 @@ Added
 - Some additional symmetries, equivalent to existing ones, are given for completeness:
   S2 (== Ci), D1 (== C2), C4i (== S4), and C3i (== S6).
 - Explicit support for Python 3.14 (has been supported for some time already).
+- Reader of crystal maps from EDAX OIM's .oh5 files.
 
 Changed
 -------
@@ -67,6 +68,7 @@ Fixed
 - ``Orientation`` methods ``angle_with()``, ``angle_with_outer()``, ``dot()``, and
   ``dot_outer()`` now return the smallest angle (highest dot product) also when the two
   orientations have different symmetries, such as *6/mmm* and *m-3m*.
+- Phases read from Bruker's h5ebsd files now get different colors.
 
 Deprecated
 ----------

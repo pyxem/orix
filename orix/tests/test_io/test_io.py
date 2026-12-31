@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -32,7 +32,7 @@ from orix.io._io import (
     load,
     save,
 )
-from orix.io.plugins import bruker_h5ebsd, emsoft_h5ebsd, orix_hdf5
+from orix.io.plugins import bruker_h5ebsd, edax_oh5, emsoft_h5ebsd, orix_hdf5
 
 
 @contextmanager
@@ -60,12 +60,13 @@ class TestGeneralIO:
         [
             ("EMEBSDDictionaryIndexing.f90", emsoft_h5ebsd),
             ("Bruker Nano", bruker_h5ebsd),
+            ("EDAX", edax_oh5),
             ("orix", orix_hdf5),
             ("Oxford", None),
         ],
     )
     def test_plugin_from_manufacturer(self, manufacturer, expected_plugin, tmp_path):
-        h5ebsd_plugin_list = [bruker_h5ebsd, emsoft_h5ebsd, orix_hdf5]
+        h5ebsd_plugin_list = [bruker_h5ebsd, edax_oh5, emsoft_h5ebsd, orix_hdf5]
         fname = tmp_path / "test.h5"
         with File(fname, mode="w") as f:
             f.create_dataset(name="Manufacturer", data=manufacturer)

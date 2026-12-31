@@ -39,9 +39,9 @@ from orix._utils._diffpy_structure_utils import (
 )
 from orix.plot._util.color import get_matplotlib_color
 from orix.quaternion.symmetry import (
-    _EDAX_POINT_GROUP_ALIASES,
     VALID_SYSTEMS,
     Symmetry,
+    _get_point_group_from_edax_alias,
     _symm_lists,
     get_point_group,
 )
@@ -240,10 +240,9 @@ class Phase:
         if isinstance(value, int):
             value = str(value)
         if isinstance(value, str):
-            for key, aliases in _EDAX_POINT_GROUP_ALIASES.items():
-                if value in aliases:
-                    value = key
-                    break
+            group = _get_point_group_from_edax_alias(value)
+            if group is not None:
+                value = group
             point_groups = _symm_lists["permutations_repeated"]
             for point_group in point_groups:
                 if value == point_group.name:
