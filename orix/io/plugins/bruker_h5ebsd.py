@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -22,7 +22,7 @@
 from diffpy.structure import Atom, Lattice, Structure
 import numpy as np
 
-from orix.crystal_map import CrystalMap, Phase, PhaseList
+from orix.crystal_map import CrystalMap, PhaseList
 from orix.io.plugins._h5ebsd import H5ebsdFile
 from orix.quaternion import Rotation
 
@@ -61,11 +61,11 @@ def file_reader(filename: str, **kwargs) -> CrystalMap:
     f.set_map_shape()  # Necessary when checking if we can read the data
     if not f.can_read():
         raise ValueError(
-            "Cannot return a crystal map from the file data because only a rectangular"
+            "Cannot return a crystal map from the file data because only a rectangular "
             "region of interest is supported"
         )
     f.set_crystal_map_data()
-    return f.get_crystal_map()
+    return CrystalMap(**f.get_crystal_map_dict())
 
 
 class BrukerH5ebsdFile(H5ebsdFile):
@@ -98,7 +98,7 @@ class BrukerH5ebsdFile(H5ebsdFile):
         "UnClippedPatternHeight",
         "WD",
         "XSTEP",
-        "YSTE",
+        "YSTEP",
         "ZOffset",
     ]
     dont_read_in_sem = ["ZOffset"]
@@ -284,12 +284,24 @@ def dict2phaselist(dictionary: dict) -> PhaseList:
     -------
     phase_list
     """
-    return PhaseList(phases={int(k): dict2phase(v) for k, v in dictionary.items()})
+    ids = []
+    names = []
+    space_groups = []
+    structures = []
+    for phase_id, phase_dict in dictionary.items():
+        ids.append(int(phase_id))
+        names.append(phase_dict["Name"])
+        space_groups.append(int(phase_dict["IT"]))
+        structures.append(dict2structure(phase_dict))
+    # Pass lists, not phases, to get a unique color for each phase
+    return PhaseList(
+        names=names, space_groups=space_groups, ids=ids, structures=structures
+    )
 
 
-def dict2phase(dictionary: dict) -> Phase:
-    """Return a phase from a dictionary with keys and values from a
-    Bruker Nano h5ebsd file.
+def dict2structure(dictionary: dict) -> Structure:
+    """Return a structure from a dictionary with keys and values of a
+    phase from a Bruker Nano h5ebsd file.
 
     Parameters
     ----------
@@ -297,7 +309,7 @@ def dict2phase(dictionary: dict) -> Phase:
 
     Returns
     -------
-    phase
+    structure
     """
     lattice_dict = dict(
         zip(["a", "b", "c", "alpha", "beta", "gamma"], dictionary["LatticeConstants"])
@@ -306,9 +318,7 @@ def dict2phase(dictionary: dict) -> Phase:
     atoms = [str2atom(atom) for atom in dictionary["AtomPositions"].values()]
     structure = Structure(lattice=lattice, atoms=atoms)
     structure.title = dictionary["Name"]
-    return Phase(
-        name=dictionary["Name"], space_group=int(dictionary["IT"]), structure=structure
-    )
+    return structure
 
 
 def str2atom(atom_positions: str) -> Atom:

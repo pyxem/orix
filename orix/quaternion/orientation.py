@@ -535,7 +535,7 @@ class Orientation(Misorientation):
             else:
                 da.store(sources=angles_dask, targets=angles)
         else:
-            symmetry = _get_unique_symmetry_elements(ori.symmetry, other.symmetry)
+            symmetry = _get_unique_symmetry_elements(other.symmetry, ori.symmetry)
 
             # Improper symmetry elements contribute 0 to the dot product
             # in Rotation.dot_outer (they are masked out there), so we
@@ -638,7 +638,8 @@ class Orientation(Misorientation):
         >>> O1.dot(O2)
         array([0.92387953, 0.92387953])
         """
-        symmetry = _get_unique_symmetry_elements(self.symmetry, other.symmetry)
+        # M is equivalent to s_other * M * s_self, so the order matters
+        symmetry = _get_unique_symmetry_elements(other.symmetry, self.symmetry)
         M = other * ~self
         all_dot_products = Rotation(M).dot_outer(symmetry)
         highest_dot_products = np.max(all_dot_products, axis=-1)
@@ -671,7 +672,7 @@ class Orientation(Misorientation):
         array([[0.92387953, 1.        ],
                [1.        , 0.92387953]])
         """
-        symmetry = _get_unique_symmetry_elements(self.symmetry, other.symmetry)
+        symmetry = _get_unique_symmetry_elements(other.symmetry, self.symmetry)
         M = other.outer(~self)
         all_dot_products = Rotation(M).dot_outer(symmetry)
         highest_dot_products = np.max(all_dot_products, axis=-1)
@@ -934,7 +935,7 @@ class Orientation(Misorientation):
         To read the dot products array `dparr` into memory, do
         `dp = dparr.compute()`.
         """
-        symmetry = _get_unique_symmetry_elements(self.symmetry, other.symmetry)
+        symmetry = _get_unique_symmetry_elements(other.symmetry, self.symmetry)
         M = other._outer_dask(~self, chunk_size=chunk_size)
 
         # Summation subscripts
