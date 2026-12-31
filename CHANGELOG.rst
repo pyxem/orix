@@ -68,6 +68,7 @@ Fixed
 - ``Orientation`` methods ``angle_with()``, ``angle_with_outer()``, ``dot()``, and
   ``dot_outer()`` now return the smallest angle (highest dot product) also when the two
   orientations have different symmetries, such as *6/mmm* and *m-3m*.
+- Phases read from Bruker's h5ebsd files now get different colors.
 
 Deprecated
 ----------
