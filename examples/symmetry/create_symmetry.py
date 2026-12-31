@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -25,30 +25,28 @@ Create crystal symmetry
 This example shows various ways to obtain a :class:`~orix.quaternion.symmetry.Symmetry`.
 """
 
-########################################################################################
-# The simplest way is to import pre-defined point groups.
-# They are named after the Schoenflies notation and can be imported directly
-from orix.quaternion.symmetry import D6h, Oh
+# %%
+import orix.quaternion.symmetry as osy
+import orix.vector as ove
 
-print(Oh)  # m-3m in international/Hermann-Mauguin notation
+# %%
+# The simplest way is to use pre-defined point groups.
+# They are named after the Schoenflies notation and can be accessed directly
+print(osy.Oh)  # m-3m in international/Hermann-Mauguin notation
 
-print(D6h)  # 6/mmm
+print(osy.D6h)  # 6/mmm
 
-########################################################################################
+# %%
 # If one wanted to, one can also combine two point groups to get a third.
 # Here're two versions of the orthorhombic point group *mm2* (*C2v*) with the 2-fold
-# axis about different axes (importing C2v directly gives the group with the axis about
+# axis about different axes (using C2v directly gives the group with the axis about
 # z)
-from orix.quaternion.symmetry import C2x, C2z, Csx, Csz, Symmetry
+C2v_x = osy.Symmetry.from_generators(osy.C2x, osy.Csz)
+C2v_z = osy.Symmetry.from_generators(osy.C2z, osy.Csx)
 
-C2v_x = Symmetry.from_generators(C2x, Csz)
-C2v_z = Symmetry.from_generators(C2z, Csx)
-
-########################################################################################
+# %%
 # Notice the different symmetrically equivalent directions
-from orix.vector import Vector3d
-
-v = Vector3d([1.0, 1, 1])
+v = ove.Vector3d([1.0, 1, 1])
 
 print(C2v_x * v)
 print(C2v_z * v)

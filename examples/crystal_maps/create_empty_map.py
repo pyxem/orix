@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
+
 """
 ========================
 Create empty crystal map
@@ -27,9 +28,10 @@ By empty, we mean that it is filled with identity rotations.
 This crystal map can be useful for testing.
 """
 
-from orix.crystal_map import CrystalMap
+# %%
+import orix.crystal_map as ocm
 
-xmap = CrystalMap.empty((5, 10))
+xmap = ocm.CrystalMap.empty((5, 10))
 
 print(xmap)
 print(xmap.rotations)

@@ -42,25 +42,26 @@ transmission electron microscope.
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix import sampling
-from orix.plot import register_projections
-from orix.quaternion.symmetry import D4h
-from orix.vector import Vector3d
+import orix.plot as opl
+import orix.quaternion.symmetry as osy
+import orix.sampling as osa
+import orix.vector as ove
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
+# %%
 # Sample rotations with an average misorientation
 res = 2
-pg = D4h  # 4/mmm
+pg = osy.D4h  # 4/mmm
 
-R = sampling.get_sample_reduced_fundamental(res, point_group=pg)
+R = osa.get_sample_reduced_fundamental(res, point_group=pg)
 print(np.allclose(R.to_euler()[1:, 0], 0))
 
 # %%
 # Get vectors within the fundamental sector following the two routes
-v1 = R * Vector3d.zvector()
+v1 = R * ove.Vector3d.zvector()
 
-v2 = sampling.sample_S2(res)
+v2 = osa.sample_S2(res)
 v2 = v2[v2 <= pg.fundamental_sector]
 
 # Only equivalent for the same S2 sampling method

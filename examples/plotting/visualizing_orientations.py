@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -70,24 +70,26 @@ The projections are implemented by subclassing Matplotlib's
 :class:`matplotlib.axes.Axes` and :class:`mpl_toolkits.mplot3d.axes3d.Axes3D`.
 """
 
+# %%
 import matplotlib.pyplot as plt
 import numpy as np
 
-from orix.plot import IPFColorKeyTSL, register_projections
-from orix.quaternion import Orientation, OrientationRegion
-from orix.quaternion.symmetry import D3
+import orix.plot as opl
+import orix.quaternion as oqu
+import orix.quaternion.symmetry as osy
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 np.random.seed(2319)  # Create reproducible random data
 
+# %%
 n = 30
-ori = Orientation.random(n, symmetry=D3)
+ori = oqu.Orientation.random(n, symmetry=osy.D3)
 
 # Create an orientation-dependent colormap for more informative plots
-color_key = IPFColorKeyTSL(D3)
+color_key = opl.IPFColorKeyTSL(osy.D3)
 rgb = color_key.orientation2color(ori)
 
-########################################################################################
+# %%
 # Orientation plots can be made in one of two ways.
 # The first and simplest is via :meth:`~orix.quaternion.Orientation.scatter`.
 
@@ -101,12 +103,12 @@ fig.axes[2].set_title("Homochoric Projection")
 ori.scatter(c=rgb, position=144, projection="ipf", figure=fig)
 _ = fig.axes[3].set_title("Inverse Pole Figure Projection \n\n")
 
-########################################################################################
+# %%
 # This can also be used to create standalone figures
 
 ori.scatter(c=rgb, projection="ipf")
 
-########################################################################################
+# %%
 # The second method is by setting the projections when defining the Matplotlib axes.
 # This can require more tinkering since the plots are not auto-formatted like above, but
 # it allows for more customization as well as the plotting of multiple datasets on a
@@ -119,7 +121,7 @@ fig = plt.figure(figsize=(12, 3), layout="constrained")
 ax_ax = fig.add_subplot(141, projection="axangle")
 ax_rod = fig.add_subplot(142, projection="rodrigues")
 ax_hom = fig.add_subplot(143, projection="homochoric")
-ax_ipf = fig.add_subplot(144, projection="ipf", symmetry=D3)
+ax_ipf = fig.add_subplot(144, projection="ipf", symmetry=osy.D3)
 
 ax_ipf.scatter(ori, c=rgb)
 
@@ -128,7 +130,7 @@ ax_rod.set_title("Rodrigues Projection")
 ax_hom.set_title("Homochoric Projection")
 ax_ipf.set_title("Inverse Pole Figure Projection \n\n")
 
-fundamental_zone = OrientationRegion.from_symmetry(ori.symmetry)
+fundamental_zone = oqu.OrientationRegion.from_symmetry(ori.symmetry)
 
 for ax in [ax_ax, ax_rod, ax_hom]:
     ax.plot_wireframe(fundamental_zone)

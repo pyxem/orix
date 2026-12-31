@@ -385,7 +385,8 @@ sphinx_gallery_conf = {
     "gallery_dirs": "examples",
     "reference_url": {"orix": None},
     "run_stale_examples": False,
-    "show_memory": False,  # True is slow
+    "show_memory": True,
+    "matplotlib_animations": True,
 }
 autosummary_generate = True
 

@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 the orix developers
+# Copyright 2018-2026 the orix developers
 #
 # This file is part of orix.
 #
@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
+
 """
 =========
 Wulff net
@@ -25,14 +26,15 @@ This example shows how to draw a customized Wulff net in stereographic plots usi
 :meth:`~orix.plot.StereographicPlot.wulff_net`
 """
 
+# %%
 import matplotlib.pyplot as plt
 
-from orix.plot import register_projections
-from orix.quaternion.symmetry import C6h
+import orix.plot as opl
+import orix.quaternion.symmetry as osy
 
-register_projections()  # Register our custom Matplotlib projections
+opl.register_projections()  # Register our custom Matplotlib projections
 
-########################################################################################
+# %%
 # Plot two stereographic projections, one with the standard Wulff net, another with a
 # customized net
 
@@ -58,13 +60,13 @@ ax1.wulff_net()
 # Then turn it back on, with the previously defined grid spacing saved.
 ax1.wulff_net()
 
-########################################################################################
+# %%
 # The net also displays nicely for inverse pole figures (stereographic projections
 # restricted to a fundamental sector)
 fig = plt.figure(layout="tight")
-ax = fig.add_subplot(projection="ipf", symmetry=C6h)
+ax = fig.add_subplot(projection="ipf", symmetry=osy.C6h)
 
 ax.wulff_net()
-ax.set_title(f"{C6h.name} inverse pole figure", pad=30)
+ax.set_title(f"{osy.C6h.name} inverse pole figure", pad=30)
 
 plt.show()

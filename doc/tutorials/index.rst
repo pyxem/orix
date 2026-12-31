@@ -22,7 +22,6 @@ frames.
 .. nbgallery::
 
     point_groups
-    crystal_directions
     inverse_pole_figures
 
 Orientations
@@ -55,9 +54,7 @@ These tutorials cover how to segment points in a crystal map into clusters based
 
 .. nbgallery::
 
-    clustering_across_fundamental_region_boundaries
     clustering_orientations
-    clustering_misorientations
 
 Crystal maps
 ============
