@@ -23,7 +23,7 @@ import copy
 import logging
 from typing import Any
 
-from diffpy.structure import Lattice, Structure
+from diffpy.structure import Atom, Lattice, Structure
 import matplotlib.figure as mfigure
 import matplotlib.pyplot as plt
 import numpy as np
@@ -1150,7 +1150,9 @@ class CrystalMap:
             dictionary with phase IDs as keys and dictionaries with the
             keys "name", "point_group", and "lattice" as values. The
             lattice is a dictionary of keyword arguments passed to
-            :class:`~diffpy.structure.lattice.Lattice`.
+            :class:`~diffpy.structure.lattice.Lattice`. A phase can also
+            have the key "atoms", a list of dictionaries with the keys
+            "element", "xyz" (fractional coordinates), and "occupancy".
 
         Returns
         -------
@@ -1164,11 +1166,22 @@ class CrystalMap:
         # TODO: Make Phase and PhaseList deserialize themselves
         phases = {}
         for phase_id, phase in dictionary["phases"].items():
+            atoms = []
+            for atom in phase.get("atoms", []):
+                atoms.append(
+                    Atom(
+                        atype=atom["element"],
+                        xyz=atom["xyz"],
+                        occupancy=atom["occupancy"],
+                    )
+                )
             phases[phase_id] = Phase(
                 name=phase["name"],
                 point_group=phase["point_group"],
                 structure=Structure(
-                    title=phase["name"], lattice=Lattice(**phase["lattice"])
+                    title=phase["name"],
+                    lattice=Lattice(**phase["lattice"]),
+                    atoms=atoms,
                 ),
             )
         phase_list = PhaseList(phases)

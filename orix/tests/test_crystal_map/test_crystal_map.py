@@ -1229,7 +1229,14 @@ class TestCrystalMapFromDict:
             "prop": {"iq": np.arange(3)},
             "scan_unit": "um",
             "phases": {
-                1: {"name": "a", "point_group": "432", "lattice": lattice},
+                1: {
+                    "name": "a",
+                    "point_group": "222",
+                    "lattice": dict(a=1, b=2, c=3, alpha=90, beta=90, gamma=90),
+                    "atoms": [
+                        {"element": "Fe", "xyz": [0.1, 0.2, 0.3], "occupancy": 0.5}
+                    ],
+                },
                 3: {"name": "b", "point_group": "2/m", "lattice": lattice},
             },
         }
@@ -1254,3 +1261,8 @@ class TestCrystalMapFromDict:
         assert np.allclose(
             get_cell_parms(phase.structure.lattice), list(lattice.values())
         )
+        assert len(phase.structure) == 0
+        atom = xmap.phases[1].structure[0]
+        assert atom.element == "Fe"
+        assert np.allclose(atom.xyz, [0.1, 0.2, 0.3])
+        assert atom.occupancy == 0.5
