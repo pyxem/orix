@@ -17,20 +17,18 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Read and write crystal maps from and to file."""
+"""Read and write crystal maps from and to file.
 
-# """Read and write crystal maps from and to file.
-#
-# .. currentmodule:: orix.io
-#
-# .. rubric:: Modules
-#
-# .. autosummary::
-#     :toctree: ../generated/
-#     :template: custom-module-template.rst
-#
-#     plugins
-# """
+.. currentmodule:: orix.io
+
+.. rubric:: Modules
+
+.. autosummary::
+    :toctree: ../generated/
+    :template: custom-module-template.rst
+
+    plugins
+"""
 
 import lazy_loader
 

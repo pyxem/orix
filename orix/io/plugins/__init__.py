@@ -17,23 +17,7 @@
 # along with orix. If not, see <http://www.gnu.org/licenses/>.
 #
 
-"""Input/output plugins.
-
-.. currentmodule:: orix.io.plugins
-
-.. rubric:: Modules
-
-.. autosummary::
-    :toctree: ../generated/
-    :template: custom-module-template.rst
-
-    ang
-    bruker_h5ebsd
-    ctf
-    edax_oh5
-    emsoft_h5ebsd
-    orix_hdf5
-"""
+"""Input/output plugins."""
 
 from orix.io.plugins import ang, bruker_h5ebsd, ctf, edax_oh5, emsoft_h5ebsd, orix_hdf5
 
